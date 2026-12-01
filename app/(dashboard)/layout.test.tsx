@@ -51,7 +51,9 @@ describe("DashboardLayout", () => {
     const tree = await DashboardLayout({ children: <p>child</p> });
 
     expect(isAdminSession).toHaveBeenCalled();
-    expect(tree.props.children[1].props.children[0].props.isAdmin).toBe(true);
+    // children[0] is the skip link, [1] the navbar, [2] the shell row.
+    const shell = tree.props.children[2];
+    expect(shell.props.children[0].props.isAdmin).toBe(true);
   });
 
   it("redirects an unauthenticated visitor to /login", async () => {

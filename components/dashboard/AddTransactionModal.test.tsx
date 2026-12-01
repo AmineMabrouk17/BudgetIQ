@@ -115,7 +115,7 @@ describe("AddTransactionModal validation and dismissal", () => {
     const done = await screen.findByRole("button", { name: /^done$/i });
     fireEvent.click(done);
 
-    expect(document.activeElement).toBe(trigger);
+    await waitFor(() => expect(document.activeElement).toBe(trigger));
   });
 
   it("marks the offending field invalid and focuses it", async () => {

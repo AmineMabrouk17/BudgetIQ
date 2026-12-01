@@ -85,8 +85,10 @@ export default function AddTransactionModal() {
     setSaved(false);
     setError(null);
     dialogRef.current?.close();
-    // Focus goes back where the user started, not to <body>.
-    triggerRef.current?.focus();
+    // Focus goes back where the user started, not to <body>. The browser
+    // restores focus to the dialog's opener during the close event, so this
+    // runs after it rather than fighting it.
+    queueMicrotask(() => triggerRef.current?.focus());
   }
 
   function handleTitleBlur() {
