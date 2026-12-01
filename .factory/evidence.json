@@ -1,96 +1,30 @@
 {
   "routes": [
     {
-      "label": "dashboard-assistant-action",
+      "label": "dashboard-pay-cycle",
       "path": "/dashboard",
       "viewport": "desktop",
       "theme": "light",
       "auth": true,
-      "expect": "Ask the assistant"
-    },
-    {
-      "label": "dashboard-phone-destinations",
-      "path": "/dashboard",
-      "viewport": "mobile",
-      "theme": "light",
-      "auth": true,
-      "expect": "Ask the assistant"
-    },
-    {
-      "label": "dashboard-phone-rows",
-      "path": "/dashboard",
-      "viewport": "mobile",
-      "theme": "light",
-      "auth": true,
-      "expect": "Preview demo purchase"
-    },
-    {
-      "label": "dashboard-demo-user",
-      "path": "/dashboard",
-      "viewport": "desktop",
-      "theme": "light",
-      "auth": true,
-      "expect": "Preview demo purchase"
-    },
-    {
-      "label": "chat-voice-control",
-      "path": "/dashboard",
-      "viewport": "desktop",
-      "theme": "light",
-      "auth": true,
+      "expect": "median of last 3 cycles",
       "actions": [
         {
-          "wait": 1500
-        },
-        {
-          "click": "text=Ask the assistant"
-        },
-        {
-          "wait": 800
+          "wait": 2000
         }
-      ],
-      "expect": "tap the mic and say it"
+      ]
     },
     {
-      "label": "navbar-user-menu",
+      "label": "dashboard-pay-cycle-mobile",
       "path": "/dashboard",
-      "viewport": "desktop",
+      "viewport": "mobile",
       "theme": "light",
       "auth": true,
+      "expect": "median of last 3 cycles",
       "actions": [
         {
-          "click": "[aria-label=\"User profile menu\"]"
+          "wait": 2000
         }
-      ],
-      "expect": "Sign out"
-    },
-    {
-      "label": "landing-hero",
-      "path": "/",
-      "viewport": "desktop",
-      "theme": "light",
-      "expect": "Say what\nyou spent."
-    },
-    {
-      "label": "landing-hero-mobile",
-      "path": "/",
-      "viewport": "mobile",
-      "theme": "light",
-      "expect": "Say what\nyou spent."
-    },
-    {
-      "label": "landing-hero-dark",
-      "path": "/",
-      "viewport": "desktop",
-      "theme": "dark",
-      "expect": "Say what\nyou spent."
-    },
-    {
-      "label": "landing-hero-mobile-dark",
-      "path": "/",
-      "viewport": "mobile",
-      "theme": "dark",
-      "expect": "Say what\nyou spent."
+      ]
     }
   ]
 }

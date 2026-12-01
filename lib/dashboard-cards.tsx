@@ -26,15 +26,42 @@ export type CardDefinition = {
   title: string;
   /**
    * The window the figure covers. Every card states it, because a row that
-   * mixes an all-time balance with this-month income and spending is not
-   * comparable unless each label says which period it is.
+   * mixes an all-time balance with a pay-cycle figure is not comparable unless
+   * each label says which period it is.
    */
-  period: string;
+  period: string | ((summary: Summary) => string);
   icon: LucideIcon;
   iconClass: string;
   renderValue: (ctx: CardContext) => ReactNode;
   renderSubtitle: (ctx: CardContext) => ReactNode;
 };
+
+/**
+ * The comparison the three cards share: same day of the pay cycle, against
+ * the median of the last cycles, or the calendar fallback when no salary has
+ * been recorded yet.
+ */
+export function comparisonPrefix(summary: Summary): string {
+  if (summary.cycle.mode === "calendar") {
+    return `vs ${summary.windows.previous}`;
+  }
+  if (summary.cycle.baselineCount === 0) {
+    return `first cycle since ${summary.cycle.startedOn}`;
+  }
+  const baseline =
+    summary.cycle.baselineCount === 1
+      ? "previous cycle"
+      : `median of last ${summary.cycle.baselineCount} cycles`;
+  return `vs ${baseline} (day 1–${summary.cycle.dayIndex})`;
+}
+
+function hasBaseline(summary: Summary): boolean {
+  return summary.cycle.mode === "calendar" || summary.cycle.baselineCount > 0;
+}
+
+function cyclePeriod(summary: Summary): string {
+  return summary.cycle.mode === "cycle" ? summary.cycle.label : "this month";
+}
 
 export const SUMMARY_CARDS: CardDefinition[] = [
   {
@@ -49,39 +76,50 @@ export const SUMMARY_CARDS: CardDefinition[] = [
   {
     id: "income",
     title: "Income",
-    period: "this month",
+    period: cyclePeriod,
     icon: TrendingUp,
     iconClass: "text-success",
-    renderValue: ({ summary, format }) => format(summary.monthlyIncome),
-    // Month-to-date is compared with the same days of last month, so the label
-    // names that window instead of the misleading "vs last month".
+    renderValue: ({ summary, format }) => format(summary.cycleIncome),
     renderSubtitle: ({ summary, format }) =>
-      `vs ${summary.windows.previous} ${formatMoneyDelta(summary.deltas.income, format)}`,
+      hasBaseline(summary)
+        ? `${comparisonPrefix(summary)} ${formatMoneyDelta(
+            summary.deltas.income,
+            format
+          )}`
+        : `${comparisonPrefix(summary)} — no comparison yet`,
   },
   {
     id: "spending",
     title: "Spending",
-    period: "this month",
+    period: cyclePeriod,
     icon: TrendingDown,
     iconClass: "text-error",
-    renderValue: ({ summary, format }) => format(summary.monthlySpending),
+    renderValue: ({ summary, format }) => format(summary.cycleSpending),
     renderSubtitle: ({ summary, format }) =>
-      `vs ${summary.windows.previous} ${formatMoneyDelta(
-        summary.deltas.monthlySpending,
-        format
-      )}`,
+      hasBaseline(summary)
+        ? `${comparisonPrefix(summary)} ${formatMoneyDelta(
+            summary.deltas.spending,
+            format
+          )}`
+        : `${comparisonPrefix(summary)} — no comparison yet`,
   },
   {
     id: "savingsRate",
     title: "Savings Rate",
-    period: "this month",
+    period: cyclePeriod,
     icon: PiggyBank,
     iconClass: "text-info",
     renderValue: ({ summary }) =>
       summary.savingsRate === null ? "—" : percent.format(summary.savingsRate),
-    renderSubtitle: ({ summary }) =>
-      summary.deltas.savingsRate === null
-        ? `no prior ${summary.windows.previous} to compare`
-        : `vs ${summary.windows.previous} ${formatRateDelta(summary.deltas.savingsRate)}`,
+    renderSubtitle: ({ summary }) => {
+      if (summary.deltas.savingsRate === null) {
+        return hasBaseline(summary)
+          ? `${comparisonPrefix(summary)} — no savings-rate baseline yet`
+          : `${comparisonPrefix(summary)} — no comparison yet`;
+      }
+      return `${comparisonPrefix(summary)} ${formatRateDelta(
+        summary.deltas.savingsRate
+      )}`;
+    },
   },
 ];
