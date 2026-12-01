@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import AddTransactionModal from "@/components/dashboard/AddTransactionModal";
 
 const refresh = vi.fn();
@@ -59,5 +59,95 @@ describe("AddTransactionModal save feedback", () => {
       ).toBeTruthy();
     });
     expect(refresh).toHaveBeenCalledOnce();
+  });
+});
+
+describe("AddTransactionModal validation and dismissal", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    createTransactionMock.mockResolvedValue({ ok: true });
+  });
+
+  it("keeps the confirmation on screen instead of closing itself", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      render(<AddTransactionModal />);
+      fireEvent.click(
+        screen.getByRole("button", { name: /add transaction/i })
+      );
+      fireEvent.change(screen.getByLabelText(/title/i), {
+        target: { value: "Coffee" },
+      });
+      fireEvent.change(screen.getByLabelText(/amount/i), {
+        target: { value: "12.50" },
+      });
+      fireEvent.click(screen.getByRole("button", { name: /^save$/i }));
+
+      await waitFor(() => {
+        expect(screen.getByText(/transaction added/i)).toBeTruthy();
+      });
+
+      // The old behaviour closed the dialog 2.5s later, mid-announcement, and
+      // dropped focus on <body>.
+      await act(async () => {
+        vi.advanceTimersByTime(6000);
+      });
+      expect(
+        document.querySelector("dialog.modal")?.hasAttribute("open")
+      ).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("returns focus to the trigger when Done closes the dialog", async () => {
+    render(<AddTransactionModal />);
+    const trigger = screen.getByRole("button", { name: /add transaction/i });
+    fireEvent.click(trigger);
+    fireEvent.change(screen.getByLabelText(/title/i), {
+      target: { value: "Coffee" },
+    });
+    fireEvent.change(screen.getByLabelText(/amount/i), {
+      target: { value: "12.50" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /^save$/i }));
+
+    const done = await screen.findByRole("button", { name: /^done$/i });
+    fireEvent.click(done);
+
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it("marks the offending field invalid and focuses it", async () => {
+    render(<AddTransactionModal />);
+    fireEvent.click(screen.getByRole("button", { name: /add transaction/i }));
+
+    fireEvent.click(screen.getByRole("button", { name: /^save$/i }));
+
+    const title = screen.getByLabelText(/title/i);
+    await waitFor(() => expect(title).toHaveAttribute("aria-invalid", "true"));
+    expect(screen.getByText(/enter a title/i)).toBeTruthy();
+    expect(document.activeElement).toBe(title);
+    expect(createTransactionMock).not.toHaveBeenCalled();
+  });
+
+  it("puts the amount error beside the amount field", async () => {
+    render(<AddTransactionModal />);
+    fireEvent.click(screen.getByRole("button", { name: /add transaction/i }));
+
+    fireEvent.change(screen.getByLabelText(/title/i), {
+      target: { value: "Coffee" },
+    });
+    fireEvent.change(screen.getByLabelText(/amount/i), {
+      target: { value: "0" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /^save$/i }));
+
+    const amount = screen.getByLabelText(/amount/i);
+    await waitFor(() =>
+      expect(amount).toHaveAttribute("aria-invalid", "true")
+    );
+    expect(screen.getByText(/amount greater than zero/i)).toBeTruthy();
+    expect(screen.getByLabelText(/amount/i)).toHaveFocus();
   });
 });

@@ -8,6 +8,7 @@ import { useCurrencyFormatter } from "@/lib/currency/use-display-currency";
 import CashFlowChart from "@/components/dashboard/CashFlowChart";
 import SpendingTrajectoryChart from "@/components/dashboard/SpendingTrajectoryChart";
 import CategoryChart from "@/components/dashboard/CategoryChart";
+import { seriesColor } from "@/lib/chart-series";
 
 type TabKey = "cashflow" | "trajectory" | "categories";
 type CategoryView = "donut" | "ranked";
@@ -120,17 +121,6 @@ export default function AnalyticsContainer({
   );
 }
 
-const COLORS = [
-  "#f97316",
-  "#3b82f6",
-  "#22c55e",
-  "#a855f7",
-  "#eab308",
-  "#06b6d4",
-  "#ef4444",
-  "#84cc16",
-];
-
 function RankedCategoryList({
   categories,
   totalAmount,
@@ -167,7 +157,7 @@ function RankedCategoryList({
                     <span
                       className="inline-block h-3 w-3 rounded-full"
                       style={{
-                        backgroundColor: COLORS[index % COLORS.length],
+                        backgroundColor: seriesColor(index),
                       }}
                     />
                     {cat.category}
@@ -179,11 +169,11 @@ function RankedCategoryList({
                     className="h-full rounded-full transition-all duration-300 motion-reduce:transition-none"
                     style={{
                       width: `${pct}%`,
-                      backgroundColor: COLORS[index % COLORS.length],
+                      backgroundColor: seriesColor(index),
                     }}
                   />
                 </div>
-                <span className="text-xs text-base-content/60">
+                <span className="text-xs text-base-content/70">
                   {pct.toFixed(1)}%
                 </span>
               </li>

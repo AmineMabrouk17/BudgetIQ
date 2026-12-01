@@ -37,12 +37,9 @@ export default function CashFlowChart({
     <div className="card w-full bg-base-100 shadow">
       <div className="card-body">
         <h2 className="card-title">Cash Flow</h2>
-        <div className="h-72 w-full">
+        <div className="h-72 w-full" aria-hidden="true">
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart
-              data={data}
-              aria-label="Monthly cash flow"
-            >
+            <BarChart data={data}>
               <CartesianGrid strokeDasharray="3 3" />
               <XAxis dataKey="month" tick={{ fontSize: 12 }} />
               <YAxis tick={{ fontSize: 12 }} tickFormatter={(v) => format(v)} />
@@ -51,18 +48,38 @@ export default function CashFlowChart({
               <Bar
                 dataKey="income"
                 name="Income"
-                fill="#22c55e"
+                fill="var(--bi-positive)"
                 radius={[2, 2, 0, 0]}
               />
               <Bar
                 dataKey="expense"
                 name="Expense"
-                fill="#ef4444"
+                fill="var(--bi-negative)"
                 radius={[2, 2, 0, 0]}
               />
             </BarChart>
           </ResponsiveContainer>
         </div>
+
+        <table className="sr-only">
+          <caption>Income and expense by month</caption>
+          <thead>
+            <tr>
+              <th scope="col">Month</th>
+              <th scope="col">Income</th>
+              <th scope="col">Expense</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.map((month) => (
+              <tr key={month.month}>
+                <th scope="row">{month.month}</th>
+                <td>{format(month.income)}</td>
+                <td>{format(month.expense)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     </div>
   );

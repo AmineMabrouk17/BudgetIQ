@@ -12,6 +12,7 @@ import {
 } from "recharts";
 import type { TrajectoryPoint } from "@/lib/analytics";
 import { useCurrencyFormatter } from "@/lib/currency/use-display-currency";
+import { PRIOR_SERIES_COLOR, SERIES_COLORS } from "@/lib/chart-series";
 
 interface CustomTooltipProps {
   active?: boolean;
@@ -39,8 +40,8 @@ function CustomTooltip({ active, payload, label, format }: CustomTooltipProps) {
       <div className="mt-2 space-y-1.5">
         {current && (
           <div className="flex items-center justify-between gap-4 text-xs font-medium">
-            <span className="flex items-center gap-1.5 text-indigo-500">
-              <span className="h-2 w-2 rounded-full bg-indigo-500" />
+            <span className="flex items-center gap-1.5 text-signal">
+              <span className="h-2 w-2 rounded-full bg-signal" />
               Current Month:
             </span>
             <span className="font-semibold text-base-content">
@@ -50,8 +51,8 @@ function CustomTooltip({ active, payload, label, format }: CustomTooltipProps) {
         )}
         {previous && (
           <div className="flex items-center justify-between gap-4 text-xs font-medium">
-            <span className="flex items-center gap-1.5 text-slate-400">
-              <span className="h-2 w-2 rounded-full bg-slate-400" />
+            <span className="flex items-center gap-1.5 text-base-content/70">
+              <span className="h-2 w-2 rounded-full bg-base-content/50" />
               Prior Month:
             </span>
             <span className="text-base-content/70">
@@ -102,7 +103,7 @@ export default function SpendingTrajectoryChart({
   }
 
   return (
-    <div className="card w-full border border-base-content/5 bg-base-100 shadow-sm transition-all duration-200 hover:shadow-md">
+    <div className="card w-full border border-base-content/5 bg-base-100 shadow-sm">
       <div className="card-body p-6">
         {/* Header with Title and custom Legend */}
         <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -118,23 +119,22 @@ export default function SpendingTrajectoryChart({
           {/* Clean inline legend */}
           <div className="flex items-center gap-4 text-xs font-medium">
             <div className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-indigo-500 ring-2 ring-indigo-500/20" />
+              <span className="h-2 w-2 rounded-full bg-signal ring-2 ring-signal/20" />
               <span className="text-base-content/70">Current Month</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-slate-400 ring-2 ring-slate-400/20" />
+              <span className="h-2 w-2 rounded-full bg-base-content/50 ring-2 ring-base-content/10" />
               <span className="text-base-content/50">Prior Month</span>
             </div>
           </div>
         </div>
 
-        {/* Chart */}
-        <div className="h-72 w-full">
+        {/* Chart — decorative. The table below carries the same numbers. */}
+        <div className="h-72 w-full" aria-hidden="true">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart
               data={data}
               margin={{ top: 10, right: 10, left: 0, bottom: 0 }}
-              aria-label="Monthly spending trajectory"
             >
               <defs>
                 <linearGradient
@@ -144,8 +144,8 @@ export default function SpendingTrajectoryChart({
                   x2="0"
                   y2="1"
                 >
-                  <stop offset="5%" stopColor="#6366f1" stopOpacity={0.25} />
-                  <stop offset="95%" stopColor="#6366f1" stopOpacity={0.0} />
+                  <stop offset="5%" stopColor="var(--bi-signal)" stopOpacity={0.25} />
+                  <stop offset="95%" stopColor="var(--bi-signal)" stopOpacity={0.0} />
                 </linearGradient>
               </defs>
 
@@ -191,11 +191,11 @@ export default function SpendingTrajectoryChart({
                 type="monotone"
                 dataKey="lastMonthSpent"
                 name="Prior Month"
-                stroke="#94a3b8"
+                stroke={PRIOR_SERIES_COLOR}
                 strokeWidth={1.75}
                 strokeDasharray="5 4"
                 dot={false}
-                activeDot={{ r: 4, strokeWidth: 0, fill: "#94a3b8" }}
+                activeDot={{ r: 4, strokeWidth: 0, fill: PRIOR_SERIES_COLOR }}
               />
 
               {/* Current Month - Glowing gradient filled area */}
@@ -203,21 +203,41 @@ export default function SpendingTrajectoryChart({
                 type="monotone"
                 dataKey="currentMonthSpent"
                 name="Current Month"
-                stroke="#6366f1"
+                stroke="var(--bi-signal)"
                 strokeWidth={2.5}
                 fill="url(#spendingGradient)"
                 dot={false}
                 activeDot={{
                   r: 5,
                   strokeWidth: 2,
-                  stroke: "#ffffff",
-                  fill: "#6366f1",
+                  stroke: "var(--bi-surface)",
+                  fill: "var(--bi-signal)",
                   className: "drop-shadow-md",
                 }}
               />
             </AreaChart>
           </ResponsiveContainer>
         </div>
+
+        <table className="sr-only">
+          <caption>Cumulative spending by day, this month and last month</caption>
+          <thead>
+            <tr>
+              <th scope="col">Day</th>
+              <th scope="col">This month</th>
+              <th scope="col">Prior month</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.map((point) => (
+              <tr key={point.day}>
+                <th scope="row">{point.day}</th>
+                <td>{format(point.currentMonthSpent)}</td>
+                <td>{format(point.lastMonthSpent)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     </div>
   );

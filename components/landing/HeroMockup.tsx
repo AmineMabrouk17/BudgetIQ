@@ -17,14 +17,14 @@ export default function HeroMockup() {
       <div className="border border-sheet-rule bg-sheet text-sheet-ink shadow-[0_28px_70px_-30px_rgba(12,17,22,0.65)]">
         <div className="flex items-center justify-between gap-4 border-b border-sheet-rule px-5 py-3.5">
           <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-sheet-ink/60">
-            August statement
+            August statement · sample data
           </p>
           <p className="flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-[0.14em] text-sheet-ink/70">
             <span
               aria-hidden="true"
               className="inline-block h-1.5 w-1.5 bg-sheet-soft"
             />
-            Live
+            Example
           </p>
         </div>
 
