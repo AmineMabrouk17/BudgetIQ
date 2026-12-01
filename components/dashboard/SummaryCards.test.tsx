@@ -27,6 +27,7 @@ function makeSummary(overrides: Partial<Summary> = {}): Summary {
     monthlyIncome: 0,
     monthlyExpenses: 0,
     savingsRate: null,
+    windows: { daysElapsed: 15, current: "1–15 Mar", previous: "1–15 Feb" },
     deltas: {
       monthlySpending: { value: 0, percentage: null },
       income: { value: 0, percentage: null },
@@ -89,9 +90,11 @@ describe("SummaryCards", () => {
     render(<SummaryCards summary={summary} hasTransactions />);
 
     expect(screen.getByText("Net Balance")).toBeInTheDocument();
+    expect(screen.getByText(/all time/)).toBeInTheDocument();
     expect(screen.getByText("Income")).toBeInTheDocument();
     expect(screen.getByText("Spending")).toBeInTheDocument();
     expect(screen.getByText("Savings Rate")).toBeInTheDocument();
+    expect(screen.getAllByText(/this month/).length).toBe(3);
 
     expect(screen.queryByText("Expenses")).not.toBeInTheDocument();
     expect(screen.queryByText("Total Assets")).not.toBeInTheDocument();
@@ -111,7 +114,7 @@ describe("SummaryCards", () => {
     render(<SummaryCards summary={summary} hasTransactions />);
 
     expect(await screen.findByText("My Metric")).toBeInTheDocument();
-    expect(screen.getByText("this month")).toBeInTheDocument();
+    expect(screen.getAllByText(/this month/).length).toBeGreaterThan(0);
 
     const kpiValue = screen.getByText(/250/);
     expect(kpiValue).toBeInTheDocument();

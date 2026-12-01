@@ -47,6 +47,27 @@ export function convertFromUsd(
   return amountUsd * rate;
 }
 
+/**
+ * The usable rate for `code`, or null when this currency cannot be converted.
+ *
+ * The base currency always converts at 1. A rate that is missing, zero,
+ * negative, or non-finite is not a rate — treating it as one is what used to
+ * turn "$1,234" into "¥1,234".
+ */
+export function rateFor(
+  code: string,
+  rates: CurrencyRates
+): number | null {
+  if (code === BASE_CURRENCY) return 1;
+  const rate = rates[code];
+  if (!Number.isFinite(rate) || rate <= 0) return null;
+  return rate;
+}
+
+export function hasRateFor(code: string, rates: CurrencyRates): boolean {
+  return rateFor(code, rates) !== null;
+}
+
 const formatterCache = new Map<string, Intl.NumberFormat>();
 
 function formatterFor(code: string): Intl.NumberFormat {
@@ -67,7 +88,12 @@ export function formatCurrency(
   rates: CurrencyRates
 ): string {
   const safeCode = CURRENCY_CODES.includes(code) ? code : BASE_CURRENCY;
-  return formatterFor(safeCode).format(convertFromUsd(amountUsd, safeCode, rates));
+  const rate = rateFor(safeCode, rates);
+  // No rate means the amount is still in USD. Formatting it with the target
+  // symbol would relabel dollars as yen, so fall back to the base currency and
+  // let the page say why the display currency is unavailable.
+  if (rate === null) return formatterFor(BASE_CURRENCY).format(amountUsd);
+  return formatterFor(safeCode).format(amountUsd * rate);
 }
 
 export function isRateStale(

@@ -3,17 +3,7 @@
 import { Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import type { CategoryTotal } from "@/lib/summary";
 import { useCurrencyFormatter } from "@/lib/currency/use-display-currency";
-
-const COLORS = [
-  "#f97316",
-  "#3b82f6",
-  "#22c55e",
-  "#a855f7",
-  "#eab308",
-  "#06b6d4",
-  "#ef4444",
-  "#84cc16",
-];
+import { seriesColor } from "@/lib/chart-series";
 
 export default function CategoryChart({
   categories,
@@ -27,7 +17,7 @@ export default function CategoryChart({
       <div className="card w-full bg-base-100 shadow">
         <div className="card-body items-center text-center">
           <h2 className="card-title">Spending by Category</h2>
-          <p className="text-sm text-base-content/60">
+          <p className="text-sm text-base-content/70">
             No expenses yet — your category breakdown will appear here.
           </p>
         </div>
@@ -39,9 +29,11 @@ export default function CategoryChart({
     <div className="card w-full bg-base-100 shadow">
       <div className="card-body">
         <h2 className="card-title">Spending by Category</h2>
-        <div className="h-72 w-full">
+        {/* The chart is decoration for anyone who cannot see it; the table
+            below carries the same numbers in text. */}
+        <div className="h-72 w-full" aria-hidden="true">
           <ResponsiveContainer width="100%" height="100%">
-            <PieChart aria-label="Expenses grouped by category">
+            <PieChart>
               <Pie
                 data={categories}
                 dataKey="amount"
@@ -51,24 +43,35 @@ export default function CategoryChart({
                 outerRadius={80}
               >
                 {categories.map((entry, index) => (
-                  <Cell
-                    key={entry.category}
-                    fill={COLORS[index % COLORS.length]}
-                  />
+                  <Cell key={entry.category} fill={seriesColor(index)} />
                 ))}
               </Pie>
               <Tooltip
                 formatter={(value) => format(Number(value))}
                 labelFormatter={(label) => label}
               />
-              <Legend
-                formatter={(value) => (
-                  <span className="text-xs text-base-content/80">{value}</span>
-                )}
-              />
+              <Legend />
             </PieChart>
           </ResponsiveContainer>
         </div>
+
+        <table className="sr-only">
+          <caption>Spending by category, this month</caption>
+          <thead>
+            <tr>
+              <th scope="col">Category</th>
+              <th scope="col">Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            {categories.map((entry) => (
+              <tr key={entry.category}>
+                <th scope="row">{entry.category}</th>
+                <td>{format(entry.amount)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     </div>
   );
