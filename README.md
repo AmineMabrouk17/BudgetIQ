@@ -4,6 +4,12 @@
 
 # BudgetIQ
 
+
+https://github.com/user-attachments/assets/a9c65bd5-c801-44f5-8093-0441f8daf31b
+
+
+
+
 ### Your money, finally under control.
 
 BudgetIQ is a personal finance app you can host yourself. You track your **income**, **expenses** and **assets** in one place — or just type a sentence like *"I spent $45 on groceries today"* and let the built-in **AI assistant** record it for you after one confirmation click.
