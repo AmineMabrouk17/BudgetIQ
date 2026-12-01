@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest";
 import { computeSummary } from "@/lib/summary";
 import type { Transaction, TransactionScope } from "@/types/transaction";
 
-const NOW = new Date(2026, 2, 15);
+const NOW = new Date(2026, 2, 15, 9);
 
-function at(year: number, month: number, day: number): string {
-  return new Date(year, month, day, 12).toISOString();
+function at(year: number, month: number, day: number, hour = 12): string {
+  return new Date(year, month, day, hour).toISOString();
 }
 
 function transaction(
@@ -26,179 +26,164 @@ function transaction(
   };
 }
 
-describe("computeSummary", () => {
-  it("reports current-month income, expenses, and savings rate", () => {
+describe("computeSummary calendar fallback", () => {
+  it("compares month-to-date with the same days of last month when there is no salary", () => {
     const summary = computeSummary(
       [
-        transaction("income", 5000, at(2026, 2, 5)),
-        transaction("expense", 1200, at(2026, 2, 10)),
-        transaction("expense", 800, at(2026, 2, 20)),
-        transaction("asset", 10000, at(2026, 0, 2)),
+        transaction("expense", 100, at(2026, 2, 2)),
+        transaction("expense", 100, at(2026, 1, 2)),
+        transaction("expense", 900, at(2026, 1, 20)), // outside 1–15 Feb
       ],
-      NOW
+      new Date(2026, 2, 15, 9)
     );
 
-    expect(summary.monthlyIncome).toBe(5000);
-    expect(summary.monthlyExpenses).toBe(2000);
-    expect(summary.monthlySpending).toBe(2000);
-    expect(summary.savingsRate).toBeCloseTo(0.6);
-    expect(summary.netBalance).toBe(13000);
-    expect(summary.totalAssets).toBe(10000);
-  });
-
-  it("returns a savings rate of 1 when the month only has income", () => {
-    const summary = computeSummary(
-      [transaction("income", 3000, at(2026, 2, 5))],
-      NOW
-    );
-
-    expect(summary.monthlyIncome).toBe(3000);
-    expect(summary.monthlyExpenses).toBe(0);
-    expect(summary.savingsRate).toBe(1);
-  });
-
-  it("allows a negative savings rate when expenses exceed income", () => {
-    const summary = computeSummary(
-      [
-        transaction("income", 1000, at(2026, 2, 5)),
-        transaction("expense", 2000, at(2026, 2, 6)),
-      ],
-      NOW
-    );
-
-    expect(summary.savingsRate).toBeCloseTo(-1);
-  });
-
-  it("deltas compare each monthly figure against last month", () => {
-    const summary = computeSummary(
-      [
-        transaction("income", 4000, at(2026, 1, 10)),
-        transaction("expense", 3000, at(2026, 1, 12)),
-        transaction("income", 5000, at(2026, 2, 3)),
-        transaction("expense", 2000, at(2026, 2, 4)),
-      ],
-      NOW
-    );
-
-    expect(summary.deltas.income.value).toBe(1000);
-    expect(summary.deltas.income.percentage).toBeCloseTo(25);
-    expect(summary.deltas.expenses.value).toBe(-1000);
-    expect(summary.deltas.expenses.percentage).toBeCloseTo(-100 / 3);
-    expect(summary.deltas.monthlySpending.value).toBe(-1000);
-    expect(summary.deltas.monthlySpending.percentage).toBeCloseTo(-100 / 3);
-    expect(summary.deltas.savingsRate?.value).toBeCloseTo(0.35);
-    expect(summary.deltas.savingsRate?.percentage).toBeNull();
-  });
-
-  it("counts month-boundary transactions toward the correct period", () => {
-    const summary = computeSummary(
-      [
-        transaction("income", 1000, new Date(2026, 2, 1).toISOString()),
-        transaction("income", 500, new Date(2026, 1, 1).toISOString()),
-        transaction("income", 2500, at(2026, 0, 15)),
-      ],
-      NOW
-    );
-
-    expect(summary.monthlyIncome).toBe(1000);
-    expect(summary.deltas.income.value).toBe(500);
-    expect(summary.deltas.income.percentage).toBeCloseTo(100);
-    expect(summary.netBalance).toBe(4000);
-  });
-
-  it("leaves the savings rate null when the month has no income", () => {
-    const summary = computeSummary(
-      [transaction("expense", 500, at(2026, 2, 5))],
-      NOW
-    );
-
-    expect(summary.monthlyIncome).toBe(0);
-    expect(summary.monthlyExpenses).toBe(500);
+    expect(summary.cycle.mode).toBe("calendar");
+    expect(summary.cycle.label).toBe("this month");
+    expect(summary.cycle.baselineCount).toBe(0);
+    expect(summary.cycleSpending).toBe(100);
     expect(summary.savingsRate).toBeNull();
+    expect(summary.windows.previous).toBe("1–15 Feb");
+    expect(summary.deltas.spending.value).toBe(0);
     expect(summary.deltas.savingsRate).toBeNull();
-  });
-
-  it("reports no savings-rate delta when either month has no income", () => {
-    const summary = computeSummary(
-      [
-        transaction("income", 1000, at(2026, 1, 10)),
-        transaction("expense", 200, at(2026, 1, 11)),
-      ],
-      NOW
-    );
-
-    expect(summary.monthlyIncome).toBe(0);
-    expect(summary.savingsRate).toBeNull();
-    expect(summary.deltas.income.value).toBe(-1000);
-    expect(summary.deltas.income.percentage).toBeCloseTo(-100);
-    expect(summary.deltas.savingsRate).toBeNull();
-  });
-
-  it("reports a null percentage when the previous month had no figure", () => {
-    const summary = computeSummary(
-      [transaction("income", 1000, at(2026, 2, 5))],
-      NOW
-    );
-
-    expect(summary.deltas.income.value).toBe(1000);
-    expect(summary.deltas.income.percentage).toBeNull();
+    expect(summary.netBalance).toBe(-1100);
   });
 });
 
-describe("computeSummary comparison window", () => {
-  // Regression: month-to-date was compared against a whole previous month, so
-  // on the 3rd of a normal month the Spending card read "−80%" — a calendar
-  // artefact, not a comparison.
-  it("compares month-to-date against the same days of last month", () => {
-    const now = new Date(2026, 2, 3); // 3 March 2026
+describe("computeSummary pay cycles", () => {
+  it("anchors on the salary date and compares the same day of the previous cycle", () => {
     const summary = computeSummary(
       [
-        transaction("expense", 100, at(2026, 1, 2)), // 2 Feb — inside 1–3 Feb
-        transaction("expense", 900, at(2026, 1, 20)), // 20 Feb — outside
-        transaction("expense", 200, at(2026, 2, 2)), // 2 Mar — MTD
+        transaction("income", 5000, at(2026, 1, 9)),
+        transaction("income", 5000, at(2026, 2, 6)),
+        transaction("expense", 200, at(2026, 1, 10)),
+        transaction("expense", 300, at(2026, 1, 12)),
+        transaction("expense", 400, at(2026, 2, 7)),
       ],
-      now
+      NOW
     );
 
-    expect(summary.monthlySpending).toBe(200);
-    expect(summary.deltas.monthlySpending.value).toBe(100);
-    expect(summary.deltas.monthlySpending.percentage).toBeCloseTo(100);
+    expect(summary.cycle.mode).toBe("cycle");
+    expect(summary.cycle.startedOn).toBe("6 Mar");
+    expect(summary.cycle.dayIndex).toBe(10);
+    expect(summary.cycle.label).toBe("pay cycle since 6 Mar");
+    expect(summary.cycle.baselineCount).toBe(1);
+    expect(summary.windows.current).toBe("6 Mar – 15 Mar");
+    expect(summary.windows.previous).toBe("9 Feb – 18 Feb");
+
+    expect(summary.cycleIncome).toBe(5000);
+    expect(summary.cycleSpending).toBe(400);
+    expect(summary.deltas.income.value).toBe(0);
+    expect(summary.deltas.spending.value).toBe(-100);
+    expect(summary.deltas.spending.percentage).toBeCloseTo(-20);
+    expect(summary.savingsRate).toBeCloseTo(0.92);
+    expect(summary.deltas.savingsRate?.value).toBeCloseTo(0.02);
   });
 
-  it("uses the elapsed day count as the previous window's last day", () => {
-    const now = new Date(2026, 2, 15);
+  it("does not jump when the payday moves earlier or later", () => {
+    const shared = [
+      transaction("income", 5000, at(2026, 0, 8)),
+      transaction("income", 5000, at(2026, 1, 9)),
+      transaction("expense", 100, at(2026, 0, 10)),
+      transaction("expense", 100, at(2026, 1, 10)),
+    ];
+
+    const beforePayday = computeSummary(shared, new Date(2026, 2, 4, 9));
+    const afterPayday = computeSummary(
+      [
+        ...shared,
+        transaction("income", 5000, at(2026, 2, 6)),
+        transaction("expense", 100, at(2026, 2, 7)),
+      ],
+      new Date(2026, 2, 7, 9)
+    );
+
+    expect(beforePayday.cycle.startedOn).toBe("9 Feb");
+    expect(afterPayday.cycle.startedOn).toBe("6 Mar");
+    expect(beforePayday.deltas.income.value).toBe(0);
+    expect(afterPayday.deltas.income.value).toBe(0);
+    expect(beforePayday.deltas.savingsRate).not.toBeNull();
+    expect(afterPayday.deltas.savingsRate).not.toBeNull();
+  });
+
+  it("does not start a cycle on a bonus", () => {
     const summary = computeSummary(
       [
-        transaction("expense", 50, at(2026, 1, 15)), // 15 Feb — last day of window
-        transaction("expense", 500, at(2026, 1, 16)), // 16 Feb — outside
-        transaction("expense", 100, at(2026, 2, 10)),
+        transaction("income", 5000, at(2026, 1, 9)),
+        transaction("income", 900, at(2026, 1, 20)),
+        transaction("income", 5000, at(2026, 2, 6)),
       ],
-      now
+      NOW
     );
 
-    expect(summary.deltas.monthlySpending.value).toBe(50);
+    expect(summary.cycle.startedOn).toBe("6 Mar");
+    expect(summary.cycle.dayIndex).toBe(10);
   });
 
-  it("reports the windows it compared so the label can state them", () => {
-    const now = new Date(2026, 2, 3);
-    const summary = computeSummary([], now);
-
-    expect(summary.windows.current).toBe("1–3 Mar");
-    expect(summary.windows.previous).toBe("1–3 Feb");
-    expect(summary.windows.daysElapsed).toBe(3);
-  });
-
-  it("clamps the previous window to a short month", () => {
-    const now = new Date(2026, 2, 31); // 31 March, February has 28 days
+  it("counts every income in the cycle, not only the salary", () => {
     const summary = computeSummary(
       [
-        transaction("expense", 40, at(2026, 1, 28)), // last February day
-        transaction("expense", 100, at(2026, 2, 30)),
+        transaction("income", 5000, at(2026, 1, 9)),
+        transaction("income", 500, at(2026, 1, 12)),
+        transaction("income", 5000, at(2026, 2, 6)),
+        transaction("income", 500, at(2026, 2, 10)),
+        transaction("expense", 100, at(2026, 2, 7)),
       ],
-      now
+      NOW
     );
 
-    expect(summary.windows.previous).toBe("1–28 Feb");
-    expect(summary.deltas.monthlySpending.value).toBe(60);
+    expect(summary.cycleIncome).toBe(5500);
+    expect(summary.deltas.income.value).toBe(0);
+  });
+
+  it("reports no comparison for the first cycle", () => {
+    const summary = computeSummary(
+      [
+        transaction("income", 5000, at(2026, 2, 6)),
+        transaction("expense", 100, at(2026, 2, 7)),
+      ],
+      NOW
+    );
+
+    expect(summary.cycle.baselineCount).toBe(0);
+    expect(summary.cycle.label).toBe("pay cycle since 6 Mar");
+    expect(summary.deltas.income).toEqual({ value: 0, percentage: null });
+    expect(summary.deltas.savingsRate).toBeNull();
+    expect(summary.savingsRate).toBeCloseTo(0.98);
+  });
+
+  it("compares spending by daily rate against the median of three cycles", () => {
+    const summary = computeSummary(
+      [
+        transaction("income", 5000, at(2025, 11, 6)),
+        transaction("income", 5000, at(2026, 0, 6)),
+        transaction("income", 5000, at(2026, 1, 6)),
+        transaction("income", 5000, at(2026, 2, 6)),
+        transaction("expense", 100, at(2025, 11, 8)),
+        transaction("expense", 100, at(2026, 0, 8)),
+        transaction("expense", 100, at(2026, 1, 8)),
+        transaction("expense", 150, at(2026, 2, 8)),
+      ],
+      NOW
+    );
+
+    expect(summary.cycle.baselineCount).toBe(3);
+    expect(summary.cycleSpending).toBe(150);
+    // 15/day now against 10/day in the matched windows, 10 days in.
+    expect(summary.deltas.spending.value).toBe(50);
+    expect(summary.deltas.spending.percentage).toBeCloseTo(50);
+  });
+
+  it("keeps the previous cycle open when this month's salary is late", () => {
+    const summary = computeSummary(
+      [
+        transaction("income", 5000, at(2026, 1, 6)),
+        transaction("expense", 100, at(2026, 2, 1)),
+      ],
+      new Date(2026, 2, 4, 9)
+    );
+
+    expect(summary.cycle.startedOn).toBe("6 Feb");
+    expect(summary.cycle.dayIndex).toBe(27);
+    expect(summary.cycle.baselineCount).toBe(0);
   });
 });

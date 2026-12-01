@@ -1,6 +1,5 @@
 import { describe, it, expect } from "vitest";
 import {
-  DEMO_KPIS,
   DEMO_PROFILE,
   DEMO_TRANSACTIONS,
   DEMO_USER_ID,
@@ -9,7 +8,7 @@ import {
   previewDemoTransactionsBetween,
   removePreviewDemoTransaction,
 } from "@/lib/preview/demo-data";
-import { DEFAULT_KPIS } from "@/lib/kpi-defaults";
+import { computeSummary } from "@/lib/summary";
 import type { Transaction } from "@/types/transaction";
 
 describe("preview demo fixture", () => {
@@ -40,13 +39,11 @@ describe("preview demo fixture", () => {
     ).toBe(true);
   });
 
-  it("keeps KPI cards identical to the product's seeded defaults", () => {
-    expect(DEMO_KPIS.map((kpi) => kpi.title)).toEqual(
-      DEFAULT_KPIS.map((kpi) => kpi.title)
-    );
-    expect(DEMO_KPIS.map((kpi) => kpi.operation)).toEqual(
-      DEFAULT_KPIS.map((kpi) => kpi.operation)
-    );
+  it("gives the dashboard three completed cycles to compare against", () => {
+    const summary = computeSummary(DEMO_TRANSACTIONS, new Date());
+
+    expect(summary.cycle.mode).toBe("cycle");
+    expect(summary.cycle.baselineCount).toBe(3);
   });
 
   it("serves transactions written by a signed preview session", async () => {

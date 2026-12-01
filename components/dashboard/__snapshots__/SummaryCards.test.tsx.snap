@@ -13,32 +13,6 @@ exports[`SummaryCards > matches the summary snapshot 1`] = `
       >
         Financial Summary
       </h2>
-      <button
-        class="btn btn-ghost btn-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-        type="button"
-      >
-        <svg
-          aria-hidden="true"
-          class="lucide lucide-plus h-4 w-4"
-          fill="none"
-          height="24"
-          stroke="currentColor"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          stroke-width="2"
-          viewBox="0 0 24 24"
-          width="24"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <path
-            d="M5 12h14"
-          />
-          <path
-            d="M12 5v14"
-          />
-        </svg>
-        Add KPI
-      </button>
     </div>
     <div
       class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
@@ -131,7 +105,7 @@ exports[`SummaryCards > matches the summary snapshot 1`] = `
             class="text-[11px] font-normal normal-case tracking-normal text-base-content/60"
           >
             · 
-            this month
+            pay cycle since 19 Nov
           </span>
         </div>
         <div
@@ -142,7 +116,7 @@ exports[`SummaryCards > matches the summary snapshot 1`] = `
         <div
           class="stat-desc"
         >
-          vs 1–15 Feb +$1,000.00 (+25.0%)
+          vs median of last 3 cycles (day 1–13) +$1,000.00 (+25.0%)
         </div>
       </div>
       <div
@@ -182,7 +156,7 @@ exports[`SummaryCards > matches the summary snapshot 1`] = `
             class="text-[11px] font-normal normal-case tracking-normal text-base-content/60"
           >
             · 
-            this month
+            pay cycle since 19 Nov
           </span>
         </div>
         <div
@@ -193,7 +167,7 @@ exports[`SummaryCards > matches the summary snapshot 1`] = `
         <div
           class="stat-desc"
         >
-          vs 1–15 Feb −$1,000.00 (−33.3%)
+          vs median of last 3 cycles (day 1–13) −$1,000.00 (−33.3%)
         </div>
       </div>
       <div
@@ -236,7 +210,7 @@ exports[`SummaryCards > matches the summary snapshot 1`] = `
             class="text-[11px] font-normal normal-case tracking-normal text-base-content/60"
           >
             · 
-            this month
+            pay cycle since 19 Nov
           </span>
         </div>
         <div
@@ -247,7 +221,7 @@ exports[`SummaryCards > matches the summary snapshot 1`] = `
         <div
           class="stat-desc"
         >
-          vs 1–15 Feb +10.0 pp
+          vs median of last 3 cycles (day 1–13) +10.0 pp
         </div>
       </div>
     </div>
