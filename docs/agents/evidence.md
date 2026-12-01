@@ -28,12 +28,12 @@ CI enforces this in `.github/workflows/ci.yml`:
       "expect": "Salary Planner"
     },
     {
-      "label": "kpi-modal",
+      "label": "dashboard-pay-cycle",
       "path": "/dashboard",
       "viewport": "desktop",
       "auth": true,
-      "actions": [{ "click": "button[aria-label^=\"Edit \"]" }],
-      "expect": "Amount under target"
+      "actions": [{ "wait": 500 }],
+      "expect": "median of last 3 cycles"
     }
   ]
 }

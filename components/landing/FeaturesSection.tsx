@@ -44,9 +44,9 @@ const features: FeatureData[] = [
   },
   {
     icon: LayoutDashboard,
-    title: "Custom KPI cards that fit your life",
+    title: "Comparisons that follow your payday",
     description:
-      "Net balance, savings rate, profit, and runway. Tailored cards for salaried, freelance, and business finances.",
+      "Income, spending and savings measured on the same day of each pay cycle — not against a calendar month that starts on the 1st.",
   },
   {
     icon: LogIn,

@@ -154,3 +154,35 @@ card. With a labelled destination in the bar, the button was redundant there.
 
 **Alternative considered:** More bottom padding on the table card — rejected
 because it trades dead space for a button that duplicates the bar.
+
+## 2026-12-01 — Summary comparisons anchor on the pay cycle
+
+**Decision:** The Income, Spending and Savings Rate cards compare day N of the current pay cycle with the median of the last three cycles, using the payday detected from transactions instead of calendar month boundaries.
+
+**Why:** Salary lands between the 5th and the 12th, so month-to-date comparisons jumped on payday and produced deltas that were calendar artefacts. Anchoring on the actual payment and matching the same day removes the jump without a configured date.
+
+**Alternative considered:** A configurable payday in the profile. Rejected because the date moves monthly; detection adapts and needs no migration.
+
+## 2026-12-01 — Retire custom KPI cards
+
+**Decision:** Remove the Add KPI control, modal, server actions, calculator, types and fixtures. Keep the `custom_kpis` table.
+
+**Why:** The user asked for the option to be deleted; the four built-in cards and the Salary Planner cover the dashboard. Keeping the table avoids a destructive migration while the feature is unreachable.
+
+**Alternative considered:** Dropping `custom_kpis` in a migration. Rejected: destructive, and existing rows may be useful if the feature returns.
+
+## 2026-12-01 — Summary comparisons follow the payday, not the calendar month
+
+**Decision:** Income, Spending and Savings Rate are computed over a pay cycle discovered from the salary date (the largest income of each month, at least 20 days from the previous anchor) and compared with the same day of the last three cycles, using the median.
+
+**Why:** Salary lands between the 5th and the 12th. A month-to-date window made the cards jump on payday: the salary dropped into one window but not the other, producing a large delta with no percentage and a null savings comparison.
+
+**Alternative considered:** A configured payday or a fixed 5–12 window. Rejected because the date moves and a fixed day would be wrong half the time; the transaction history already contains the real date. Calendar month-to-date remains as the fallback before the first income entry.
+
+## 2026-12-01 — Retire the custom KPI cards
+
+**Decision:** Remove the Add KPI control, modal, calculator, server actions, types and fixtures. Keep the `custom_kpis` table in the database.
+
+**Why:** The product is standardising on the four built-in summary cards; the custom cards duplicated the same window logic with a second, inconsistent timeframe model.
+
+**Alternative considered:** Dropping the table in the same migration. Rejected because it destroys existing user data with no way back; the table is inert and can be dropped later, deliberately.
