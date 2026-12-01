@@ -4,10 +4,24 @@
  * Each skeleton mirrors the box model of the component it stands in for, so
  * swapping the fallback for the real content does not reflow the page
  * (Cumulative Layout Shift) and the surrounding layout does not jump.
+ *
+ * Two rules keep that promise honest:
+ *   - one placeholder per real card, read from the same definition
+ *     `SummaryCards` maps over, and
+ *   - the same column counts as the real grid at every breakpoint.
+ * The pulse is decorative, so it stops for `prefers-reduced-motion`.
  */
 
+import { SUMMARY_CARDS } from "@/lib/dashboard-cards";
+
+const SUMMARY_GRID = "grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4";
+
 function Bar({ className }: { className: string }) {
-  return <div className={`animate-pulse rounded bg-base-300 ${className}`} />;
+  return (
+    <div
+      className={`animate-pulse rounded bg-base-300 motion-reduce:animate-none ${className}`}
+    />
+  );
 }
 
 export function SummaryCardsSkeleton() {
@@ -18,9 +32,9 @@ export function SummaryCardsSkeleton() {
           Financial Summary
         </h2>
       </div>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {Array.from({ length: 3 }, (_, index) => (
-          <div key={index} className="stat rounded-box bg-base-100 shadow">
+      <div className={SUMMARY_GRID}>
+        {SUMMARY_CARDS.map((card) => (
+          <div key={card.id} className="stat rounded-box bg-base-100 shadow">
             <div className="stat-figure">
               <Bar className="h-8 w-8" />
             </div>

@@ -144,3 +144,61 @@ describe("computeSummary", () => {
     expect(summary.deltas.income.percentage).toBeNull();
   });
 });
+
+describe("computeSummary comparison window", () => {
+  // Regression: month-to-date was compared against a whole previous month, so
+  // on the 3rd of a normal month the Spending card read "−80%" — a calendar
+  // artefact, not a comparison.
+  it("compares month-to-date against the same days of last month", () => {
+    const now = new Date(2026, 2, 3); // 3 March 2026
+    const summary = computeSummary(
+      [
+        transaction("expense", 100, at(2026, 1, 2)), // 2 Feb — inside 1–3 Feb
+        transaction("expense", 900, at(2026, 1, 20)), // 20 Feb — outside
+        transaction("expense", 200, at(2026, 2, 2)), // 2 Mar — MTD
+      ],
+      now
+    );
+
+    expect(summary.monthlySpending).toBe(200);
+    expect(summary.deltas.monthlySpending.value).toBe(100);
+    expect(summary.deltas.monthlySpending.percentage).toBeCloseTo(100);
+  });
+
+  it("uses the elapsed day count as the previous window's last day", () => {
+    const now = new Date(2026, 2, 15);
+    const summary = computeSummary(
+      [
+        transaction("expense", 50, at(2026, 1, 15)), // 15 Feb — last day of window
+        transaction("expense", 500, at(2026, 1, 16)), // 16 Feb — outside
+        transaction("expense", 100, at(2026, 2, 10)),
+      ],
+      now
+    );
+
+    expect(summary.deltas.monthlySpending.value).toBe(50);
+  });
+
+  it("reports the windows it compared so the label can state them", () => {
+    const now = new Date(2026, 2, 3);
+    const summary = computeSummary([], now);
+
+    expect(summary.windows.current).toBe("1–3 Mar");
+    expect(summary.windows.previous).toBe("1–3 Feb");
+    expect(summary.windows.daysElapsed).toBe(3);
+  });
+
+  it("clamps the previous window to a short month", () => {
+    const now = new Date(2026, 2, 31); // 31 March, February has 28 days
+    const summary = computeSummary(
+      [
+        transaction("expense", 40, at(2026, 1, 28)), // last February day
+        transaction("expense", 100, at(2026, 2, 30)),
+      ],
+      now
+    );
+
+    expect(summary.windows.previous).toBe("1–28 Feb");
+    expect(summary.deltas.monthlySpending.value).toBe(60);
+  });
+});

@@ -41,7 +41,7 @@ exports[`SummaryCards > matches the summary snapshot 1`] = `
       </button>
     </div>
     <div
-      class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+      class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
     >
       <div
         class="stat rounded-box bg-base-100 shadow"
@@ -71,9 +71,17 @@ exports[`SummaryCards > matches the summary snapshot 1`] = `
           </svg>
         </div>
         <div
-          class="stat-title"
+          class="stat-title flex flex-wrap items-baseline gap-1.5"
         >
-          Net Balance
+          <span>
+            Net Balance
+          </span>
+          <span
+            class="text-[11px] font-normal normal-case tracking-normal text-base-content/60"
+          >
+            · 
+            all time
+          </span>
         </div>
         <div
           class="stat-value text-2xl"
@@ -83,7 +91,7 @@ exports[`SummaryCards > matches the summary snapshot 1`] = `
         <div
           class="stat-desc"
         >
-          Income + Assets − Expenses
+          Income + Assets − Expenses, since your first entry
         </div>
       </div>
       <div
@@ -114,9 +122,17 @@ exports[`SummaryCards > matches the summary snapshot 1`] = `
           </svg>
         </div>
         <div
-          class="stat-title"
+          class="stat-title flex flex-wrap items-baseline gap-1.5"
         >
-          Income
+          <span>
+            Income
+          </span>
+          <span
+            class="text-[11px] font-normal normal-case tracking-normal text-base-content/60"
+          >
+            · 
+            this month
+          </span>
         </div>
         <div
           class="stat-value text-2xl"
@@ -126,7 +142,7 @@ exports[`SummaryCards > matches the summary snapshot 1`] = `
         <div
           class="stat-desc"
         >
-          vs last month +$1,000.00 (+25.0%)
+          vs 1–15 Feb +$1,000.00 (+25.0%)
         </div>
       </div>
       <div
@@ -157,9 +173,17 @@ exports[`SummaryCards > matches the summary snapshot 1`] = `
           </svg>
         </div>
         <div
-          class="stat-title"
+          class="stat-title flex flex-wrap items-baseline gap-1.5"
         >
-          Spending
+          <span>
+            Spending
+          </span>
+          <span
+            class="text-[11px] font-normal normal-case tracking-normal text-base-content/60"
+          >
+            · 
+            this month
+          </span>
         </div>
         <div
           class="stat-value text-2xl"
@@ -169,7 +193,7 @@ exports[`SummaryCards > matches the summary snapshot 1`] = `
         <div
           class="stat-desc"
         >
-          vs last month −$1,000.00 (−33.3%)
+          vs 1–15 Feb −$1,000.00 (−33.3%)
         </div>
       </div>
       <div
@@ -203,9 +227,17 @@ exports[`SummaryCards > matches the summary snapshot 1`] = `
           </svg>
         </div>
         <div
-          class="stat-title"
+          class="stat-title flex flex-wrap items-baseline gap-1.5"
         >
-          Savings Rate
+          <span>
+            Savings Rate
+          </span>
+          <span
+            class="text-[11px] font-normal normal-case tracking-normal text-base-content/60"
+          >
+            · 
+            this month
+          </span>
         </div>
         <div
           class="stat-value text-2xl"
@@ -215,7 +247,7 @@ exports[`SummaryCards > matches the summary snapshot 1`] = `
         <div
           class="stat-desc"
         >
-          vs last month +10.0 pp
+          vs 1–15 Feb +10.0 pp
         </div>
       </div>
     </div>

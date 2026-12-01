@@ -90,8 +90,10 @@ export default function SummaryCards({
 
       {kpiError && <p className="mb-3 text-sm text-error">{kpiError}</p>}
 
-      {/* Unified inline grid for persona stats and custom KPIs */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {/* Unified inline grid for persona stats and custom KPIs. Four real
+          cards at four columns, so 1280 does not leave an orphan on a second
+          row; the skeleton reads the same count from SUMMARY_CARDS. */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {cards.map((card) => {
           const Icon = card.icon;
           const ctx = { summary, format };
@@ -100,7 +102,12 @@ export default function SummaryCards({
               <div className={`stat-figure ${card.iconClass}`}>
                 <Icon className="h-8 w-8" />
               </div>
-              <div className="stat-title">{card.title}</div>
+              <div className="stat-title flex flex-wrap items-baseline gap-1.5">
+                <span>{card.title}</span>
+                <span className="text-[11px] font-normal normal-case tracking-normal text-base-content/60">
+                  · {card.period}
+                </span>
+              </div>
               <div className="stat-value text-2xl">{card.renderValue(ctx)}</div>
               <div className="stat-desc">{card.renderSubtitle(ctx)}</div>
             </div>
