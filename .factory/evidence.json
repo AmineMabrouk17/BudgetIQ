@@ -39,9 +39,15 @@
       "theme": "light",
       "auth": true,
       "actions": [
-        { "wait": 1500 },
-        { "click": "[aria-label=\"Open AI assistant\"]" },
-        { "wait": 800 }
+        {
+          "wait": 1500
+        },
+        {
+          "click": "text=Ask the assistant"
+        },
+        {
+          "wait": 800
+        }
       ],
       "expect": "tap the mic and say it"
     },
@@ -51,7 +57,11 @@
       "viewport": "desktop",
       "theme": "light",
       "auth": true,
-      "actions": [{ "click": "[aria-label=\"User profile menu\"]" }],
+      "actions": [
+        {
+          "click": "[aria-label=\"User profile menu\"]"
+        }
+      ],
       "expect": "Sign out"
     },
     {
