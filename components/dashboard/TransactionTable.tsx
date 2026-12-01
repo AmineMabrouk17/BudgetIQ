@@ -12,6 +12,7 @@ import {
   Database,
   Loader2,
   Search,
+  Sparkles,
   Trash2,
   Undo2,
   X,
@@ -28,6 +29,8 @@ import {
 } from "@/app/actions/transactions";
 import { useCurrencyFormatter } from "@/lib/currency/use-display-currency";
 import { formatDate } from "@/lib/format";
+import { requestAddTransaction } from "@/lib/quick-actions";
+import { useAssistant } from "@/components/ai/assistant-context";
 import ScopeFilter from "@/components/dashboard/ScopeFilter";
 
 const TYPE_CONFIG: Record<
@@ -67,6 +70,7 @@ export default function TransactionTable({
   scope: TransactionScope | null;
 }) {
   const format = useCurrencyFormatter();
+  const assistant = useAssistant();
   const router = useRouter();
   const searchInputRef = useRef<HTMLInputElement>(null);
 
@@ -303,6 +307,65 @@ export default function TransactionTable({
     );
   }
 
+  function amountTone(t: Transaction) {
+    return `font-mono text-sm font-semibold tracking-tight tabular-nums ${
+      t.type === "expense"
+        ? "text-rose-600 dark:text-rose-400"
+        : t.type === "income"
+          ? "text-emerald-600 dark:text-emerald-400"
+          : "text-sky-600 dark:text-sky-400"
+    }`;
+  }
+
+  /**
+   * Inline delete, shared by the table row and the stacked phone row so a
+   * delete always asks before it acts and the 40px target is the same one.
+   */
+  function renderRowActions(t: Transaction) {
+    if (confirmId === t.id) {
+      return (
+        <div className="flex flex-wrap items-center justify-end gap-1.5 animate-in fade-in zoom-in-95 duration-150 motion-reduce:animate-none">
+          <span className="text-[11px] text-base-content/70">Delete?</span>
+          <button
+            className="btn btn-error btn-sm rounded-full focus-visible:outline-2 focus-visible:outline-offset-2"
+            onClick={() => handleDelete(t)}
+            disabled={isPending}
+            aria-label={`Confirm delete of ${t.title}`}
+          >
+            {isPending ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
+            ) : (
+              <Check className="h-3.5 w-3.5" aria-hidden />
+            )}
+            Yes
+          </button>
+          <button
+            className="btn btn-ghost btn-sm btn-circle"
+            onClick={() => setConfirmId(null)}
+            disabled={isPending}
+            aria-label="Cancel delete"
+          >
+            <X className="h-4 w-4" aria-hidden />
+          </button>
+        </div>
+      );
+    }
+    // 40px target with normal-contrast icon: the old 24px glyph at 30% opacity
+    // sat at 1.99:1 and was the smallest thing on the row.
+    return (
+      <button
+        className="btn btn-ghost btn-sm btn-square h-10 w-10 text-base-content/70 hover:bg-error/10 hover:text-error"
+        onClick={() => {
+          setConfirmId(t.id);
+          setError(null);
+        }}
+        aria-label={`Delete ${t.title}`}
+      >
+        <Trash2 className="h-4 w-4" aria-hidden />
+      </button>
+    );
+  }
+
   return (
     <div className="card w-full overflow-hidden border border-base-content/10 bg-base-100 shadow-sm">
       {/* Top Toolbar */}
@@ -438,227 +501,222 @@ export default function TransactionTable({
       </div>
 
       {/* Main Table Content */}
-      <div className="relative">
-        <div
-          role="region"
-          aria-label="Transactions table, scrolls horizontally"
-          tabIndex={0}
-          className="overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary"
-        >
-          {transactions.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-16 text-center">
-              <div className="rounded-full bg-base-200/60 p-3.5 text-base-content/50">
-                <Database className="h-6 w-6" />
-              </div>
-              <h3 className="mt-3 text-sm font-semibold text-base-content">
-                No transactions recorded
-              </h3>
-              <p className="mt-1 max-w-xs text-xs text-base-content/60">
-                Add your first income, expense, or asset to see it tracked here
-                live.
-              </p>
+      <div>
+        {transactions.length === 0 ? (
+          <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
+            <div className="rounded-full bg-primary/10 p-3.5 text-primary">
+              <Sparkles className="h-6 w-6" aria-hidden />
             </div>
-          ) : filtered.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-14 text-center">
-              <div className="rounded-full bg-base-200/50 p-3 text-base-content/50">
-                <Search className="h-5 w-5" />
-              </div>
-              {hasOlderRecords ? (
-                <>
-                  {/* The search only covers what has been fetched. Saying
-                      "no results" here would tell a user last quarter's rent
-                      never existed. */}
-                  <p className="mt-2 text-xs font-semibold text-base-content">
-                    No matches in the {loadedCount} most recent transactions
-                  </p>
-                  <p className="max-w-sm text-[11px] text-base-content/60">
-                    Older records are not loaded yet, so this is not the whole
-                    history.
-                  </p>
-                  <button
-                    type="button"
-                    className="btn btn-sm mt-3 gap-1.5"
-                    onClick={searchAllRecords}
-                    disabled={isPending}
-                  >
-                    {isPending ? (
-                      <Loader2 className="h-3 w-3 animate-spin" aria-hidden />
-                    ) : (
-                      <Database className="h-3 w-3" aria-hidden />
-                    )}
-                    Search older records
-                  </button>
-                </>
-              ) : (
-                <>
-                  <p className="mt-2 text-xs font-semibold text-base-content">
-                    No transactions match “{searchQuery}”
-                  </p>
-                  <p className="text-[11px] text-base-content/60">
-                    All {loadedCount} loaded transactions were searched.
-                  </p>
-                  <button
-                    type="button"
-                    className="btn btn-ghost btn-sm mt-3 text-primary"
-                    onClick={() => setSearchQuery("")}
-                  >
-                    Reset search
-                  </button>
-                </>
-              )}
+            <h3 className="mt-3 text-base font-semibold text-base-content">
+              Say what you spent.
+            </h3>
+            <p className="mt-1 max-w-sm text-xs text-base-content/60">
+              Tell the AI assistant — “I spent $45 on groceries today” — and
+              it fills in the amount, category and type for you to confirm.
+            </p>
+            <button
+              type="button"
+              className="btn btn-primary btn-sm mt-4 gap-2"
+              onClick={() => assistant?.open()}
+            >
+              <Sparkles className="h-4 w-4" aria-hidden />
+              Open the AI assistant
+            </button>
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm mt-1 text-xs text-base-content/70"
+              onClick={requestAddTransaction}
+            >
+              Or add it by hand
+            </button>
+          </div>
+        ) : filtered.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-14 text-center">
+            <div className="rounded-full bg-base-200/50 p-3 text-base-content/50">
+              <Search className="h-5 w-5" />
             </div>
-          ) : (
-            <table className="table w-full text-left text-xs">
-              <thead>
-                <tr className="border-b border-base-content/10 bg-base-200/30 text-[11px] font-medium uppercase tracking-wider text-base-content/60">
-                  {renderSortableHeader(
-                    "title",
-                    "Title",
-                    "pl-6 max-md:sticky max-md:left-0 max-md:z-10 max-md:bg-base-200"
+            {hasOlderRecords ? (
+              <>
+                {/* The search only covers what has been fetched. Saying
+                    "no results" here would tell a user last quarter's rent
+                    never existed. */}
+                <p className="mt-2 text-xs font-semibold text-base-content">
+                  No matches in the {loadedCount} most recent transactions
+                </p>
+                <p className="max-w-sm text-[11px] text-base-content/60">
+                  Older records are not loaded yet, so this is not the whole
+                  history.
+                </p>
+                <button
+                  type="button"
+                  className="btn btn-sm mt-3 gap-1.5"
+                  onClick={searchAllRecords}
+                  disabled={isPending}
+                >
+                  {isPending ? (
+                    <Loader2 className="h-3 w-3 animate-spin" aria-hidden />
+                  ) : (
+                    <Database className="h-3 w-3" aria-hidden />
                   )}
-                  {renderSortableHeader("category", "Category")}
-                  {renderSortableHeader("type", "Type")}
-                  <th className="py-3.5">Scope</th>
-                  {renderSortableHeader("amount", "Amount")}
-                  {renderSortableHeader("created_at", "Date")}
-                  <th className="py-3.5 pr-6 text-right">Action</th>
-                </tr>
-              </thead>
-              <tbody
-                key={`${pageIndex}-${sortField}-${sortOrder}-${searchQuery}`}
-                className="divide-y divide-base-content/5"
-              >
-                {paginated.map((t) => {
-                  const typeCfg = TYPE_CONFIG[t.type] ?? TYPE_CONFIG.expense;
-                  return (
-                    <tr
-                      key={t.id}
-                      className="group animate-in fade-in slide-in-from-bottom-1 duration-150 hover:bg-base-200/40 motion-reduce:animate-none"
-                    >
-                      {/* Title — pinned on phones so the row keeps its name
-                          while the amount and actions scroll into view. */}
-                      <td className="py-3.5 pl-6 font-medium text-base-content max-md:sticky max-md:left-0 max-md:z-10 max-md:bg-base-100 max-md:group-hover:bg-base-200/40">
+                  Search older records
+                </button>
+              </>
+            ) : (
+              <>
+                <p className="mt-2 text-xs font-semibold text-base-content">
+                  No transactions match “{searchQuery}”
+                </p>
+                <p className="text-[11px] text-base-content/60">
+                  All {loadedCount} loaded transactions were searched.
+                </p>
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-sm mt-3 text-primary"
+                  onClick={() => setSearchQuery("")}
+                >
+                  Reset search
+                </button>
+              </>
+            )}
+          </div>
+        ) : (
+          <>
+            {/* Below `md` the seven-column table put the amount and the
+                delete control off-screen — one sideways swipe per row. The
+                same records become stacked rows that fit the width. */}
+            <ul
+              aria-label="Transactions"
+              className="divide-y divide-base-content/5 md:hidden"
+            >
+              {paginated.map((t) => {
+                const typeCfg = TYPE_CONFIG[t.type] ?? TYPE_CONFIG.expense;
+                return (
+                  <li
+                    key={t.id}
+                    className="flex flex-wrap items-start gap-x-3 gap-y-1.5 px-4 py-3"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium text-base-content">
                         {t.title}
-                      </td>
-
-                      {/* Category */}
-                      <td className="py-3.5 text-base-content/70">
-                        <span className="inline-flex items-center rounded-md bg-base-200/70 px-2 py-0.5 text-[11px] font-normal text-base-content/80">
-                          {t.category}
+                      </p>
+                      <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px] text-base-content/60">
+                        <span className="whitespace-nowrap">
+                          {formatDate(t.created_at)}
                         </span>
-                      </td>
-
-                      {/* Type pill with glowing dot */}
-                      <td className="py-3.5">
+                        <span aria-hidden="true">·</span>
+                        <span>{t.category}</span>
+                        <span aria-hidden="true">·</span>
                         <span
-                          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${typeCfg.badgeClass}`}
+                          className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${typeCfg.badgeClass}`}
                         >
-                          <span
-                            className={`h-1.5 w-1.5 rounded-full ring-2 ${typeCfg.dotClass}`}
-                          />
                           {typeCfg.label}
                         </span>
-                      </td>
-
-                      {/* Scope */}
-                      <td className="py-3.5">
-                        <span
-                          className={`inline-flex items-center rounded-md px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${
-                            t.scope === "business"
-                              ? "bg-secondary/10 text-secondary border border-secondary/20"
-                              : "bg-base-200/60 text-base-content/70"
-                          }`}
-                        >
-                          {t.scope}
-                        </span>
-                      </td>
-
-                      {/* Amount */}
-                      <td
-                        className={`py-3.5 font-mono text-sm font-semibold tracking-tight tabular-nums ${
-                          t.type === "expense"
-                            ? "text-rose-600 dark:text-rose-400"
-                            : t.type === "income"
-                              ? "text-emerald-600 dark:text-emerald-400"
-                              : "text-sky-600 dark:text-sky-400"
-                        }`}
-                      >
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <p className={`${amountTone(t)} text-right`}>
                         {t.type === "expense" ? "-" : "+"}
                         {format(t.amount)}
-                      </td>
+                      </p>
+                      {renderRowActions(t)}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
 
-                      {/* Date */}
-                      <td className="whitespace-nowrap py-3.5 text-[11px] text-base-content/60">
-                        {formatDate(t.created_at)}
-                      </td>
+            <div
+              role="region"
+              aria-label="Transactions table, scrolls horizontally"
+              tabIndex={0}
+              className="hidden overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary md:block"
+            >
+              <table className="table w-full text-left text-xs">
+                <thead>
+                  <tr className="border-b border-base-content/10 bg-base-200/30 text-[11px] font-medium uppercase tracking-wider text-base-content/60">
+                    {renderSortableHeader("title", "Title", "pl-6")}
+                    {renderSortableHeader("category", "Category")}
+                    {renderSortableHeader("type", "Type")}
+                    <th className="py-3.5">Scope</th>
+                    {renderSortableHeader("amount", "Amount")}
+                    {renderSortableHeader("created_at", "Date")}
+                    <th className="py-3.5 pr-6 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody
+                  key={`${pageIndex}-${sortField}-${sortOrder}-${searchQuery}`}
+                  className="divide-y divide-base-content/5"
+                >
+                  {paginated.map((t) => {
+                    const typeCfg = TYPE_CONFIG[t.type] ?? TYPE_CONFIG.expense;
+                    return (
+                      <tr
+                        key={t.id}
+                        className="group animate-in fade-in slide-in-from-bottom-1 duration-150 hover:bg-base-200/40 motion-reduce:animate-none"
+                      >
+                        {/* Title */}
+                        <td className="py-3.5 pl-6 font-medium text-base-content">
+                          {t.title}
+                        </td>
 
-                      {/* Action buttons */}
-                      <td className="py-3.5 pr-6 text-right">
-                        {confirmId === t.id ? (
-                          <div className="flex items-center justify-end gap-1.5 animate-in fade-in zoom-in-95 duration-150 motion-reduce:animate-none">
-                            <span className="text-[11px] text-base-content/70">
-                              Delete?
-                            </span>
-                            <button
-                              className="btn btn-error btn-sm rounded-full focus-visible:outline-2 focus-visible:outline-offset-2"
-                              onClick={() => handleDelete(t)}
-                              disabled={isPending}
-                              aria-label={`Confirm delete of ${t.title}`}
-                            >
-                              {isPending ? (
-                                <Loader2
-                                  className="h-3.5 w-3.5 animate-spin"
-                                  aria-hidden
-                                />
-                              ) : (
-                                <Check className="h-3.5 w-3.5" aria-hidden />
-                              )}
-                              Yes
-                            </button>
-                            <button
-                              className="btn btn-ghost btn-sm btn-circle"
-                              onClick={() => setConfirmId(null)}
-                              disabled={isPending}
-                              aria-label="Cancel delete"
-                            >
-                              <X className="h-4 w-4" aria-hidden />
-                            </button>
-                          </div>
-                        ) : (
-                          // 40px target with normal-contrast icon: the old 24px
-                          // glyph at 30% opacity sat at 1.99:1 and was the
-                          // smallest thing on the row.
-                          <button
-                            className="btn btn-ghost btn-sm btn-square h-10 w-10 text-base-content/70 hover:bg-error/10 hover:text-error"
-                            onClick={() => {
-                              setConfirmId(t.id);
-                              setError(null);
-                            }}
-                            aria-label={`Delete ${t.title}`}
+                        {/* Category */}
+                        <td className="py-3.5 text-base-content/70">
+                          <span className="inline-flex items-center rounded-md bg-base-200/70 px-2 py-0.5 text-[11px] font-normal text-base-content/80">
+                            {t.category}
+                          </span>
+                        </td>
+
+                        {/* Type pill with glowing dot */}
+                        <td className="py-3.5">
+                          <span
+                            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${typeCfg.badgeClass}`}
                           >
-                            <Trash2 className="h-4 w-4" aria-hidden />
-                          </button>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          )}
-        </div>
-        {/* Scroll affordance for the sideways table on phones. */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-base-100 to-transparent md:hidden"
-        />
-      </div>
+                            <span
+                              className={`h-1.5 w-1.5 rounded-full ring-2 ${typeCfg.dotClass}`}
+                            />
+                            {typeCfg.label}
+                          </span>
+                        </td>
 
-      {hasOlderRecords && transactions.length > 0 && (
-        <p className="border-t border-base-content/5 px-6 pt-2 text-[11px] text-base-content/60">
-          Scroll sideways to see amount and actions.
-        </p>
-      )}
+                        {/* Scope */}
+                        <td className="py-3.5">
+                          <span
+                            className={`inline-flex items-center rounded-md px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${
+                              t.scope === "business"
+                                ? "bg-secondary/10 text-secondary border border-secondary/20"
+                                : "bg-base-200/60 text-base-content/70"
+                            }`}
+                          >
+                            {t.scope}
+                          </span>
+                        </td>
+
+                        {/* Amount */}
+                        <td
+                          className={`py-3.5 font-mono text-sm font-semibold tracking-tight tabular-nums ${amountTone(t)}`}
+                        >
+                          {t.type === "expense" ? "-" : "+"}
+                          {format(t.amount)}
+                        </td>
+
+                        {/* Date */}
+                        <td className="whitespace-nowrap py-3.5 text-[11px] text-base-content/60">
+                          {formatDate(t.created_at)}
+                        </td>
+
+                        {/* Action buttons */}
+                        <td className="py-3.5 pr-6 text-right">
+                          {renderRowActions(t)}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
+      </div>
 
       {/* Modern Bottom Pagination Bar */}
       {filtered.length > 0 && (
