@@ -1,7 +1,7 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import TransactionTable from "@/components/dashboard/TransactionTable";
-import { createTransaction, deleteTransaction } from "@/app/actions/transactions";
+import { deleteTransaction } from "@/app/actions/transactions";
 import type { Transaction } from "@/types/transaction";
 
 vi.mock("next/navigation", () => ({

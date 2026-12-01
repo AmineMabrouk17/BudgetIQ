@@ -12,7 +12,7 @@ import {
 } from "recharts";
 import type { TrajectoryPoint } from "@/lib/analytics";
 import { useCurrencyFormatter } from "@/lib/currency/use-display-currency";
-import { PRIOR_SERIES_COLOR, SERIES_COLORS } from "@/lib/chart-series";
+import { PRIOR_SERIES_COLOR } from "@/lib/chart-series";
 
 interface CustomTooltipProps {
   active?: boolean;

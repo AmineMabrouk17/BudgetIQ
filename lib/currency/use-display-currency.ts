@@ -94,19 +94,17 @@ export type RatesState = {
 export function useCurrencyRates(): RatesState {
   const code = useDisplayCurrency();
   const [rates, setRates] = useState<CurrencyRates | null>(ratesSnapshot);
-  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (code === BASE_CURRENCY) return;
     let active = true;
-    if (!ratesSnapshot) setRates(null);
     loadRates().then((loaded) => {
       if (active) setRates(loaded);
     });
     return () => {
       active = false;
     };
-  }, [code, attempt]);
+  }, [code]);
 
   const retry = useCallback(() => {
     setRates(null);
