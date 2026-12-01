@@ -1,0 +1,142 @@
+[
+  {
+    "label": "dashboard-assistant-action",
+    "path": "/dashboard",
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    },
+    "theme": "light",
+    "auth": true,
+    "expected": "Ask the assistant",
+    "declared": true,
+    "before": "captured",
+    "after": "captured"
+  },
+  {
+    "label": "dashboard-phone-destinations",
+    "path": "/dashboard",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "theme": "light",
+    "auth": true,
+    "expected": "Ask the assistant",
+    "declared": true,
+    "before": "captured",
+    "after": "captured"
+  },
+  {
+    "label": "dashboard-phone-rows",
+    "path": "/dashboard",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "theme": "light",
+    "auth": true,
+    "expected": "Preview demo purchase",
+    "declared": true,
+    "before": "captured",
+    "after": "captured"
+  },
+  {
+    "label": "dashboard-demo-user",
+    "path": "/dashboard",
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    },
+    "theme": "light",
+    "auth": true,
+    "expected": "Preview demo purchase",
+    "declared": true,
+    "before": "captured",
+    "after": "captured"
+  },
+  {
+    "label": "chat-voice-control",
+    "path": "/dashboard",
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    },
+    "theme": "light",
+    "auth": true,
+    "expected": "tap the mic and say it",
+    "declared": true,
+    "before": "captured",
+    "after": "captured"
+  },
+  {
+    "label": "navbar-user-menu",
+    "path": "/dashboard",
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    },
+    "theme": "light",
+    "auth": true,
+    "expected": "Sign out",
+    "declared": true,
+    "before": "captured",
+    "after": "captured"
+  },
+  {
+    "label": "landing-hero",
+    "path": "/",
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    },
+    "theme": "light",
+    "auth": false,
+    "expected": "Say what\nyou spent.",
+    "declared": true,
+    "before": "captured",
+    "after": "captured"
+  },
+  {
+    "label": "landing-hero-mobile",
+    "path": "/",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "theme": "light",
+    "auth": false,
+    "expected": "Say what\nyou spent.",
+    "declared": true,
+    "before": "captured",
+    "after": "captured"
+  },
+  {
+    "label": "landing-hero-dark",
+    "path": "/",
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    },
+    "theme": "dark",
+    "auth": false,
+    "expected": "Say what\nyou spent.",
+    "declared": true,
+    "before": "captured",
+    "after": "captured"
+  },
+  {
+    "label": "landing-hero-mobile-dark",
+    "path": "/",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "theme": "dark",
+    "auth": false,
+    "expected": "Say what\nyou spent.",
+    "declared": true,
+    "before": "captured",
+    "after": "captured"
+  }
+]
