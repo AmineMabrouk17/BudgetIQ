@@ -1,6 +1,30 @@
 {
   "routes": [
     {
+      "label": "dashboard-assistant-action",
+      "path": "/dashboard",
+      "viewport": "desktop",
+      "theme": "light",
+      "auth": true,
+      "expect": "Ask the assistant"
+    },
+    {
+      "label": "dashboard-phone-destinations",
+      "path": "/dashboard",
+      "viewport": "mobile",
+      "theme": "light",
+      "auth": true,
+      "expect": "Ask the assistant"
+    },
+    {
+      "label": "dashboard-phone-rows",
+      "path": "/dashboard",
+      "viewport": "mobile",
+      "theme": "light",
+      "auth": true,
+      "expect": "Preview demo purchase"
+    },
+    {
       "label": "dashboard-demo-user",
       "path": "/dashboard",
       "viewport": "desktop",
@@ -57,82 +81,6 @@
       "viewport": "mobile",
       "theme": "dark",
       "expect": "Say what\nyou spent."
-    },
-    {
-      "label": "landing-ledger",
-      "path": "/#live-ledger",
-      "viewport": "desktop",
-      "theme": "light",
-      "actions": [{ "scrollTo": "#live-ledger" }],
-      "expect": "LIVE LEDGER"
-    },
-    {
-      "label": "landing-features",
-      "path": "/#features",
-      "viewport": "desktop",
-      "theme": "light",
-      "actions": [{ "scrollTo": "#features" }]
-    },
-    {
-      "label": "landing-how-it-works",
-      "path": "/#how-it-works",
-      "viewport": "desktop",
-      "theme": "light",
-      "actions": [{ "scrollTo": "#how-it-works" }]
-    },
-    {
-      "label": "landing-how-it-works-dark",
-      "path": "/#how-it-works",
-      "viewport": "desktop",
-      "theme": "dark",
-      "actions": [{ "scrollTo": "#how-it-works" }]
-    },
-    {
-      "label": "landing-proof",
-      "path": "/#proof",
-      "viewport": "desktop",
-      "theme": "light",
-      "actions": [{ "scrollTo": "#proof" }],
-      "expect": "Log a transaction the way you say it."
-    },
-    {
-      "label": "landing-proof-mobile",
-      "path": "/#proof",
-      "viewport": "mobile",
-      "theme": "light",
-      "actions": [{ "scrollTo": "#proof" }],
-      "expect": "Log a transaction the way you say it."
-    },
-    {
-      "label": "landing-proof-dark",
-      "path": "/#proof",
-      "viewport": "desktop",
-      "theme": "dark",
-      "actions": [{ "scrollTo": "#proof" }],
-      "expect": "Log a transaction the way you say it."
-    },
-    {
-      "label": "landing-faq-mobile",
-      "path": "/#faq",
-      "viewport": "mobile",
-      "theme": "light",
-      "actions": [{ "scrollTo": "#faq" }]
-    },
-    {
-      "label": "landing-cta",
-      "path": "/#cta",
-      "viewport": "desktop",
-      "theme": "light",
-      "actions": [{ "scrollTo": "#cta" }],
-      "expect": "Start tracking\nyour money"
-    },
-    {
-      "label": "landing-cta-dark",
-      "path": "/#cta",
-      "viewport": "desktop",
-      "theme": "dark",
-      "actions": [{ "scrollTo": "#cta" }],
-      "expect": "Start tracking\nyour money"
     }
   ]
 }

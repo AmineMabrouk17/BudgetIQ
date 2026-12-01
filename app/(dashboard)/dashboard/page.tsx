@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import type { TransactionScopeFilter } from "@/lib/transactions";
-import AddTransactionModal from "@/components/dashboard/AddTransactionModal";
-import ChatDrawer from "@/components/ai/ChatDrawer";
+import DashboardActions from "@/components/dashboard/DashboardActions";
 import DashboardSummary from "@/components/dashboard/DashboardSummary";
 import DashboardAnalytics from "@/components/dashboard/DashboardAnalytics";
 import DashboardTransactions from "@/components/dashboard/DashboardTransactions";
@@ -34,35 +33,29 @@ export default async function DashboardPage({
   // Each section also gets its own error boundary: one failed query leaves the
   // other two sections usable instead of replacing the whole dashboard.
   return (
-    <ChatDrawer>
-      <main
-        id="main"
-        tabIndex={-1}
-        className="mx-auto flex min-h-screen w-full max-w-6xl flex-col gap-6 p-4 pb-28 sm:p-6 sm:pb-6"
-      >
-        <header className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-2xl font-bold text-base-content sm:text-3xl">
-            Dashboard
-          </h1>
-          <AddTransactionModal />
-        </header>
-        <RatesNotice />
-        <SectionError label="Financial summary">
-          <Suspense fallback={<SummaryCardsSkeleton />}>
-            <DashboardSummary />
-          </Suspense>
-        </SectionError>
-        <SectionError label="Analytics">
-          <Suspense fallback={<AnalyticsSkeleton />}>
-            <DashboardAnalytics />
-          </Suspense>
-        </SectionError>
-        <SectionError label="Transactions">
-          <Suspense fallback={<TransactionTableSkeleton />}>
-            <DashboardTransactions scope={scope} />
-          </Suspense>
-        </SectionError>
-      </main>
-    </ChatDrawer>
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4 pb-4 sm:p-6 lg:pb-28">
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold text-base-content sm:text-3xl">
+          Dashboard
+        </h1>
+        <DashboardActions />
+      </header>
+      <RatesNotice />
+      <SectionError label="Financial summary">
+        <Suspense fallback={<SummaryCardsSkeleton />}>
+          <DashboardSummary />
+        </Suspense>
+      </SectionError>
+      <SectionError label="Analytics">
+        <Suspense fallback={<AnalyticsSkeleton />}>
+          <DashboardAnalytics />
+        </Suspense>
+      </SectionError>
+      <SectionError label="Transactions">
+        <Suspense fallback={<TransactionTableSkeleton />}>
+          <DashboardTransactions scope={scope} />
+        </Suspense>
+      </SectionError>
+    </div>
   );
 }
