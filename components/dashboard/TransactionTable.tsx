@@ -486,7 +486,7 @@ export default function TransactionTable({
                     ) : (
                       <Database className="h-3 w-3" aria-hidden />
                     )}
-                    Search all transactions
+                    Search older records
                   </button>
                 </>
               ) : (
