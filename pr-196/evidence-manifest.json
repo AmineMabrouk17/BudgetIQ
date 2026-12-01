@@ -1,0 +1,30 @@
+[
+  {
+    "label": "dashboard-pay-cycle",
+    "path": "/dashboard",
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    },
+    "theme": "light",
+    "auth": true,
+    "expected": "median of last 3 cycles",
+    "declared": true,
+    "before": "captured",
+    "after": "captured"
+  },
+  {
+    "label": "dashboard-pay-cycle-mobile",
+    "path": "/dashboard",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "theme": "light",
+    "auth": true,
+    "expected": "median of last 3 cycles",
+    "declared": true,
+    "before": "captured",
+    "after": "captured"
+  }
+]
