@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, Plus } from "lucide-react";
 import { createTransaction } from "@/app/actions/transactions";
 import type { TransactionScope, TransactionType } from "@/types/transaction";
 import CategoryCombobox from "@/components/ui/CategoryCombobox";
+import { ADD_TRANSACTION_EVENT } from "@/lib/quick-actions";
 import { suggestCategory } from "@/lib/categories";
 import { BASE_CURRENCY, type CurrencyRates } from "@/lib/currency";
 import {
@@ -26,7 +27,13 @@ const SCOPES: { value: TransactionScope; label: string }[] = [
 
 type FieldErrors = { title?: string; amount?: string };
 
-export default function AddTransactionModal() {
+export default function AddTransactionModal({
+  triggerClassName = "btn btn-primary",
+  triggerLabel = "Add transaction",
+}: {
+  triggerClassName?: string;
+  triggerLabel?: string;
+} = {}) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const titleRef = useRef<HTMLInputElement>(null);
@@ -42,6 +49,22 @@ export default function AddTransactionModal() {
   const [category, setCategory] = useState("");
   const displayCurrency = useDisplayCurrency();
   const [rates, setRates] = useState<CurrencyRates | null>(null);
+
+  const open = useCallback(() => {
+    setSaved(false);
+    setError(null);
+    setFieldErrors({});
+    dialogRef.current?.showModal();
+    // The dialog opens on the first field; the heading is not a tab stop.
+    titleRef.current?.focus();
+  }, []);
+
+  // The table's empty state offers "add one by hand" without owning a second
+  // copy of this dialog, so it asks this instance to open.
+  useEffect(() => {
+    window.addEventListener(ADD_TRANSACTION_EVENT, open);
+    return () => window.removeEventListener(ADD_TRANSACTION_EVENT, open);
+  }, [open]);
 
   useEffect(() => {
     let active = true;
@@ -71,15 +94,6 @@ export default function AddTransactionModal() {
   const isRateUnavailable =
     !isLoadingRates && isNonUsd && (rateToUsd === null || rateToUsd <= 0);
   const canSave = !isRateUnavailable;
-
-  function open() {
-    setSaved(false);
-    setError(null);
-    setFieldErrors({});
-    dialogRef.current?.showModal();
-    // The dialog opens on the first field; the heading is not a tab stop.
-    titleRef.current?.focus();
-  }
 
   function close() {
     setSaved(false);
@@ -167,9 +181,9 @@ export default function AddTransactionModal() {
 
   return (
     <>
-      <button ref={triggerRef} className="btn btn-primary" onClick={open}>
+      <button ref={triggerRef} className={triggerClassName} onClick={open}>
         <Plus aria-hidden="true" />
-        Add transaction
+        {triggerLabel}
       </button>
 
       <dialog

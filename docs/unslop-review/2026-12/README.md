@@ -47,3 +47,25 @@ VERCEL_ENV=preview PREVIEW_TEST_SECRET=local pnpm dev --port 3417
 script (JPY-with-rates-down, skeleton→loaded, 375 phone, dialog-after-save,
 empty-form validation); it is not committed because it only ever ran against a
 local server.
+
+## Follow-up captures (this PR)
+
+`annotated-followups.png` marks the four findings #192 left open. Each frame is
+a real render of `/dashboard` at 375 × 812, light theme, signed in through the
+preview bypass (`VERCEL_ENV=preview`, `PREVIEW_TEST_SECRET`): Before frames
+from `main`, After frames from this branch.
+
+| Row | Before | After |
+|---|---|---|
+| Destination bar | empty bottom edge below `lg` | Dashboard · Salary Planner · Assistant |
+| Empty state | database icon, "Add your first income…" | "Say what you spent." + Open the AI assistant |
+| Record list | 7 columns, amount/delete off-screen | stacked row: title, amount, date, actions |
+| Assistant button | unlabelled FAB over the list | no FAB; assistant in the bar, pagination clear |
+
+The empty-state frame needs zero rows, which the demo fixture does not have.
+`previewRows()` in `lib/preview/demo-data.ts` returned only the (empty) write
+store for that one capture, then the file was restored with `git checkout --`.
+The fixture is not part of this PR.
+
+The capture script and `/tmp/opencode/sheet/build.js` are local helpers; they
+only ever ran against the dev server and are not committed.

@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import AddTransactionModal from "@/components/dashboard/AddTransactionModal";
+import { requestAddTransaction } from "@/lib/quick-actions";
 
 const refresh = vi.fn();
 const createTransactionMock = vi.fn();
@@ -149,5 +150,19 @@ describe("AddTransactionModal validation and dismissal", () => {
     );
     expect(screen.getByText(/amount greater than zero/i)).toBeTruthy();
     expect(screen.getByLabelText(/amount/i)).toHaveFocus();
+  });
+});
+
+describe("AddTransactionModal entry points", () => {
+  it("opens when the dashboard's empty state asks for the manual form", () => {
+    render(<AddTransactionModal />);
+    const dialog = document.querySelector("dialog");
+    expect(dialog?.hasAttribute("open")).toBe(false);
+
+    act(() => {
+      requestAddTransaction();
+    });
+
+    expect(dialog?.hasAttribute("open")).toBe(true);
   });
 });
