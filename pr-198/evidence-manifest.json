@@ -1,0 +1,58 @@
+[
+  {
+    "label": "summary-desktop",
+    "path": "/dashboard",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "theme": "dark",
+    "auth": true,
+    "expected": "Income + Assets − Expenses, since your first entry",
+    "declared": true,
+    "before": "captured",
+    "after": "captured"
+  },
+  {
+    "label": "summary-laptop",
+    "path": "/dashboard",
+    "viewport": {
+      "width": 1024,
+      "height": 900
+    },
+    "theme": "dark",
+    "auth": true,
+    "expected": "median of last 3 cycles",
+    "declared": true,
+    "before": "captured",
+    "after": "captured"
+  },
+  {
+    "label": "summary-tablet",
+    "path": "/dashboard",
+    "viewport": {
+      "width": 768,
+      "height": 1024
+    },
+    "theme": "dark",
+    "auth": true,
+    "expected": "median of last 3 cycles",
+    "declared": true,
+    "before": "captured",
+    "after": "captured"
+  },
+  {
+    "label": "summary-mobile",
+    "path": "/dashboard",
+    "viewport": {
+      "width": 375,
+      "height": 812
+    },
+    "theme": "dark",
+    "auth": true,
+    "expected": "median of last 3 cycles",
+    "declared": true,
+    "before": "captured",
+    "after": "captured"
+  }
+]
