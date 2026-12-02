@@ -12,11 +12,11 @@ export default function DashboardLoading() {
       <header>
         <div className="h-8 w-48 animate-pulse rounded bg-base-300 motion-reduce:animate-none" />
       </header>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
         {SUMMARY_CARDS.map((card) => (
           <div
             key={card.id}
-            className="h-24 animate-pulse rounded-lg bg-base-300 motion-reduce:animate-none"
+            className="h-40 animate-pulse rounded-box bg-base-300 motion-reduce:animate-none"
           />
         ))}
       </div>

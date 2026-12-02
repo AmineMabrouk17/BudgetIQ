@@ -1,30 +1,40 @@
 {
   "routes": [
     {
-      "label": "dashboard-pay-cycle",
+      "label": "summary-desktop",
       "path": "/dashboard",
-      "viewport": "desktop",
-      "theme": "light",
+      "viewport": { "width": 1440, "height": 1000 },
+      "theme": "dark",
       "auth": true,
-      "expect": "median of last 3 cycles",
-      "actions": [
-        {
-          "wait": 2000
-        }
-      ]
+      "expect": "Income + Assets − Expenses, since your first entry",
+      "actions": [{ "wait": 2000 }]
     },
     {
-      "label": "dashboard-pay-cycle-mobile",
+      "label": "summary-laptop",
       "path": "/dashboard",
-      "viewport": "mobile",
-      "theme": "light",
+      "viewport": { "width": 1024, "height": 900 },
+      "theme": "dark",
       "auth": true,
       "expect": "median of last 3 cycles",
-      "actions": [
-        {
-          "wait": 2000
-        }
-      ]
+      "actions": [{ "wait": 2000 }]
+    },
+    {
+      "label": "summary-tablet",
+      "path": "/dashboard",
+      "viewport": { "width": 768, "height": 1024 },
+      "theme": "dark",
+      "auth": true,
+      "expect": "median of last 3 cycles",
+      "actions": [{ "wait": 2000 }]
+    },
+    {
+      "label": "summary-mobile",
+      "path": "/dashboard",
+      "viewport": { "width": 375, "height": 812 },
+      "theme": "dark",
+      "auth": true,
+      "expect": "median of last 3 cycles",
+      "actions": [{ "wait": 2000 }]
     }
   ]
 }

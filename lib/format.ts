@@ -7,14 +7,30 @@ function formatSign(value: number): string {
   return value > 0 ? "+" : value < 0 ? "−" : "";
 }
 
+/**
+ * The two halves of a money delta, for layouts that show the amount as the
+ * headline and the percentage as secondary text.
+ */
+export function formatMoneyDeltaParts(
+  delta: Delta,
+  format: (amount: number) => string
+): { value: string; percentage: string | null } {
+  const value = `${formatSign(delta.value)}${format(Math.abs(delta.value))}`;
+  return {
+    value,
+    percentage:
+      delta.percentage === null
+        ? null
+        : `${formatSign(delta.percentage)}${Math.abs(delta.percentage).toFixed(1)}%`,
+  };
+}
+
 export function formatMoneyDelta(
   delta: Delta,
   format: (amount: number) => string
 ): string {
-  const value = `${formatSign(delta.value)}${format(Math.abs(delta.value))}`;
-  if (delta.percentage === null) return value;
-  const pctSign = formatSign(delta.percentage);
-  return `${value} (${pctSign}${Math.abs(delta.percentage).toFixed(1)}%)`;
+  const { value, percentage } = formatMoneyDeltaParts(delta, format);
+  return percentage === null ? value : `${value} (${percentage})`;
 }
 
 export function formatRateDelta(delta: Delta): string {
