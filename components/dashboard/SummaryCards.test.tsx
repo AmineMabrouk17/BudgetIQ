@@ -49,19 +49,90 @@ describe("SummaryCards", () => {
     render(<SummaryCards summary={summary} hasTransactions />);
 
     expect(screen.getByText("Net Balance")).toBeInTheDocument();
-    expect(screen.getByText(/all time/)).toBeInTheDocument();
+    expect(screen.getByText("all time")).toBeInTheDocument();
     expect(screen.getByText("Income")).toBeInTheDocument();
     expect(screen.getByText("Spending")).toBeInTheDocument();
     expect(screen.getByText("Savings Rate")).toBeInTheDocument();
-    expect(screen.getAllByText(/pay cycle since 19 Nov/).length).toBe(3);
+    expect(screen.getAllByText("pay cycle since 19 Nov")).toHaveLength(3);
   });
 
-  it("compares against the median of the last cycles", () => {
+  it("splits the comparison into a short delta and a muted context line", () => {
     render(<SummaryCards summary={summary} hasTransactions />);
 
     expect(
-      screen.getAllByText(/vs median of last 3 cycles \(day 1–13\)/).length
-    ).toBe(3);
+      screen.getAllByText("vs median of last 3 cycles, day 1–13")
+    ).toHaveLength(3);
+    expect(screen.getByText("+$1,000.00")).toBeInTheDocument();
+    expect(screen.getByText("(+25.0%)")).toBeInTheDocument();
+    expect(screen.getByText("−$1,000.00")).toBeInTheDocument();
+    expect(screen.getByText("(−33.3%)")).toBeInTheDocument();
+    expect(screen.getByText("+10.0 pp")).toBeInTheDocument();
+  });
+
+  it("describes each delta in full for screen readers and tooltips", () => {
+    render(<SummaryCards summary={summary} hasTransactions />);
+
+    expect(
+      screen.getByText(
+        "Income is up $1,000.00 (+25.0%) vs median of last 3 cycles, day 1–13. That is better than usual.",
+        { selector: ".sr-only" }
+      )
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Spending is down $1,000.00 (−33.3%) vs median of last 3 cycles, day 1–13. That is better than usual.",
+        { selector: ".sr-only" }
+      )
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Savings rate is up 10.0 pp vs median of last 3 cycles, day 1–13. That is better than usual.",
+        { selector: ".sr-only" }
+      )
+    ).toBeInTheDocument();
+  });
+
+  it("marks rising spending and falling savings negative, flat income neutral", () => {
+    render(
+      <SummaryCards
+        summary={makeSummary({
+          netBalance: 15000,
+          cycleIncome: 1000,
+          cycleSpending: 761,
+          deltas: {
+            income: { value: 0, percentage: null },
+            spending: { value: 761, percentage: 12.3 },
+            savingsRate: { value: -0.175, percentage: null },
+          },
+        })}
+        hasTransactions
+      />
+    );
+
+    expect(screen.getByText("+$761.00").parentElement).toHaveClass("text-error");
+    expect(screen.getByText("−17.5 pp").parentElement).toHaveClass("text-error");
+    expect(screen.getByText("$0.00").parentElement).toHaveClass(
+      "text-base-content/70"
+    );
+
+    expect(
+      screen.getByText(
+        /Spending is up \$761\.00 \(\+12\.3%\).*That is worse than usual\./,
+        { selector: ".sr-only" }
+      )
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        /Savings rate is down 17\.5 pp.*That is worse than usual\./,
+        { selector: ".sr-only" }
+      )
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        /Income is unchanged at \$0\.00.*in line with your usual cycle\./,
+        { selector: ".sr-only" }
+      )
+    ).toBeInTheDocument();
   });
 
   it("shows the first-cycle notice instead of a fake delta", () => {
@@ -74,9 +145,9 @@ describe("SummaryCards", () => {
       />
     );
 
-    expect(
-      screen.getAllByText(/first cycle since 19 Nov — no comparison yet/).length
-    ).toBe(3);
+    expect(screen.getAllByText("First cycle since 19 Nov")).toHaveLength(3);
+    expect(screen.getAllByText("No comparison yet")).toHaveLength(3);
+    expect(screen.queryByText(/^[+−]\$/)).not.toBeInTheDocument();
   });
 
   it("falls back to the calendar window when no salary is recorded", () => {
@@ -100,8 +171,8 @@ describe("SummaryCards", () => {
       />
     );
 
-    expect(screen.getAllByText(/vs 1–15 Feb/).length).toBe(3);
-    expect(screen.getAllByText(/this month/).length).toBe(3);
+    expect(screen.getAllByText("vs 1–15 Feb")).toHaveLength(3);
+    expect(screen.getAllByText("this month")).toHaveLength(3);
   });
 
   it("shows the empty-state hint only when there are no transactions", () => {
