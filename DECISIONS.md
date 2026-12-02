@@ -186,3 +186,11 @@ because it trades dead space for a button that duplicates the bar.
 **Why:** The product is standardising on the four built-in summary cards; the custom cards duplicated the same window logic with a second, inconsistent timeframe model.
 
 **Alternative considered:** Dropping the table in the same migration. Rejected because it destroys existing user data with no way back; the table is inert and can be dropped later, deliberately.
+
+## 2026-12-02 — Summary cards own their layout instead of DaisyUI `.stat`
+
+**Decision:** Render the four Financial Summary cards as custom flex cards and expose each comparison as a structured delta (tone, direction, short amount, muted context) from `lib/dashboard-cards.tsx`, instead of DaisyUI `.stat` markup. The grid is 1 column below 768px, 2 at 768px, and 4 at 1280px.
+
+**Why:** `.stat` sets `white-space: nowrap` on its title/value/description rows, draws a dashed inline-end border, and places `.stat-figure` in a separate grid column. That clipped the comparison text, produced the odd right border, and made the piggy-bank icon look detached. Splitting the comparison into a chip plus a context line also makes spending-up read as bad without changing `computeSummary`.
+
+**Alternative considered:** Overriding `.stat` with utility classes. Rejected because the nowrap and dashed-border rules live in DaisyUI component CSS and would need brittle, breakpoint-specific overrides.
