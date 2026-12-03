@@ -194,6 +194,33 @@
           "wait": 1000
         }
       ]
+    },
+    {
+      "label": "login-grassfeld-desktop",
+      "path": "/login",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "expect": "Sign in to BudgetIQ",
+      "actions": [
+        {
+          "wait": 600
+        }
+      ]
+    },
+    {
+      "label": "login-grassfeld-mobile",
+      "path": "/login",
+      "viewport": "mobile",
+      "theme": "light",
+      "expect": "Continue with Google",
+      "actions": [
+        {
+          "wait": 600
+        }
+      ]
     }
   ]
 }

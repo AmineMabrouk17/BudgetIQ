@@ -1,0 +1,180 @@
+/* The auth screens use the same pastel stage as the landing hero, with one
+   crisp glass card floating on top. The stage stays a light poster in both
+   themes, so the card and its text are always dark. */
+.page {
+  min-height: 100dvh;
+  padding: 12px;
+  background: var(--bi-canvas);
+  color-scheme: light;
+}
+
+.stage {
+  position: relative;
+  display: flex;
+  min-height: calc(100dvh - 24px);
+  flex-direction: column;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 0.8);
+  border-radius: 30px;
+  background:
+    radial-gradient(900px 500px at 8% -8%, rgb(174 199 238 / 0.8), transparent 66%),
+    radial-gradient(800px 460px at 94% -6%, rgb(184 241 221 / 0.72), transparent 66%),
+    radial-gradient(760px 560px at 90% 108%, rgb(216 206 246 / 0.68), transparent 68%),
+    linear-gradient(178deg, #eef4fa 0%, #f1f6f2 52%, #f7f2fb 100%);
+  box-shadow:
+    0 1px 2px rgb(16 24 40 / 0.05),
+    0 24px 60px -48px rgb(16 24 40 / 0.55);
+}
+
+.stage::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: radial-gradient(
+    58% 46% at 50% 0%,
+    rgb(255 255 255 / 0.62),
+    transparent 72%
+  );
+  content: "";
+  pointer-events: none;
+}
+
+.bloomA,
+.bloomB {
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+  filter: blur(2px);
+  pointer-events: none;
+}
+
+.bloomA {
+  width: 420px;
+  height: 420px;
+  top: -160px;
+  left: -120px;
+  background: radial-gradient(circle, rgb(173 197 235 / 0.55), transparent 68%);
+}
+
+.bloomB {
+  width: 480px;
+  height: 480px;
+  right: -160px;
+  bottom: -220px;
+  background: radial-gradient(circle, rgb(216 206 246 / 0.45), transparent 68%);
+}
+
+.star {
+  position: absolute;
+  z-index: -1;
+  width: 18px;
+  height: 18px;
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.star svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.starA {
+  top: 18%;
+  right: 12%;
+}
+
+.starB {
+  bottom: 20%;
+  left: 11%;
+  width: 13px;
+  height: 13px;
+  opacity: 0.4;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: clamp(18px, 3vw, 30px) clamp(18px, 4vw, 40px) 0;
+}
+
+.brand {
+  color: #0c1116;
+  text-decoration: none;
+}
+
+.brand :global(.fill-ink) {
+  fill: #0c1116;
+}
+
+.brand :global(.fill-signal) {
+  fill: #2a34d6;
+}
+
+.back {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  padding: 0 15px;
+  border: 1px solid rgb(12 17 22 / 0.12);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.55);
+  color: #3d4650;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.back:hover {
+  background: #fff;
+  color: #0c1116;
+}
+
+.main {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  padding: clamp(18px, 4vw, 36px) clamp(14px, 4vw, 40px);
+}
+
+.foot {
+  padding: 0 20px 22px;
+  color: #5f6974;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+@media (max-width: 640px) {
+  .page {
+    padding: 8px;
+  }
+
+  .stage {
+    min-height: calc(100dvh - 16px);
+    border-radius: 22px;
+  }
+
+  .top {
+    padding: 16px 18px 0;
+  }
+
+  .starA {
+    top: 10%;
+    right: 8%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .back {
+    transition: none;
+  }
+}

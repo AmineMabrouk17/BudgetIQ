@@ -324,3 +324,20 @@ honest without implying a real transaction was written.
 
 **Alternative considered:** A static mock of the conversation. Rejected because
 the one-confirmation claim is the section's whole point.
+
+## 2026-12-03 — The auth screen becomes a pastel stage with one glass card
+
+**Decision:** The auth layout drops the app navbar for a focused, full-height
+pastel stage with the wordmark and a back link; the login form becomes one
+rounded white glass card with pill inputs, a Google pill, a two-option pill
+tabs control and a near-black primary pill. Styles live in
+`app/(auth)/auth-layout.module.css` and
+`app/(auth)/login/login-form.module.css`.
+
+**Why:** Sign-in is the first in-product surface a visitor sees. Keeping the
+landing hero's stage and card language makes the handoff continuous without
+touching any Supabase, Turnstile, rate-limit or Google OAuth logic.
+
+**Alternative considered:** Keeping the DaisyUI card and only changing colours.
+Rejected because the sharp DaisyUI controls would read as a different product
+one click after the landing page.
