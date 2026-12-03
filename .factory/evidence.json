@@ -161,6 +161,39 @@
           "wait": 1200
         }
       ]
+    },
+    {
+      "label": "landing-why-budgetiq-desktop",
+      "path": "/#proof",
+      "viewport": {
+        "width": 1440,
+        "height": 1100
+      },
+      "theme": "light",
+      "expect": "Log a transaction the way you say it.",
+      "actions": [
+        {
+          "scrollTo": "#proof"
+        },
+        {
+          "wait": 1000
+        }
+      ]
+    },
+    {
+      "label": "landing-why-budgetiq-mobile",
+      "path": "/#proof",
+      "viewport": "mobile",
+      "theme": "light",
+      "expect": "One confirmation",
+      "actions": [
+        {
+          "scrollTo": "#proof"
+        },
+        {
+          "wait": 1000
+        }
+      ]
     }
   ]
 }

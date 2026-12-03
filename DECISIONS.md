@@ -309,3 +309,18 @@ same visual system while the numbered chips preserve the step order.
 **Alternative considered:** Keeping the dark band and rounding its corners.
 Rejected because the band still read as a separate page, not a continuation of
 the product stage.
+
+## 2026-12-03 — Why BudgetIQ becomes an interactive product demo
+
+**Decision:** The proof section moves onto a rounded pastel stage with the copy
+left and a white glass assistant card right. `Log transaction` is a real button:
+it changes to `Logged`, disables itself, and reveals the confirmation line in an
+`aria-live` region. The three claims sit below as rounded cards, not grid cells.
+Styling lives in `ProofSection.module.css`.
+
+**Why:** The section's argument is "the product does this", so the product should
+be the loudest object on the stage. A button that confirms makes the demo
+honest without implying a real transaction was written.
+
+**Alternative considered:** A static mock of the conversation. Rejected because
+the one-confirmation claim is the section's whole point.
