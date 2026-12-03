@@ -279,3 +279,18 @@ same way, so the page keeps one honesty rule.
 **Alternative considered:** Real authenticated screenshots. Rejected because
 the landing page is public and a screenshot of the demo account would leak a
 fixture that is not the visitor's data.
+
+## 2026-12-03 — The live ledger becomes a glass pill on a pastel strip
+
+**Decision:** The ticker is now a rounded glass strip under the hero: one
+pastel stage, a white pill for the live label, rounded entry chips, and pastel
+green/rust/lilac amount pills. The marquee, duplicate list, hover/focus pause
+and reduced-motion stop are unchanged.
+
+**Why:** The old full-bleed bar with a square signal-blue badge was the last
+sharp element between the pastel hero and the new features stage. Keeping the
+same glass language closes that seam without adding a new interaction.
+
+**Alternative considered:** Keeping the bar full-bleed and only rounding the
+badge. Rejected because the strip would still read as a divider, not part of
+the hero's product stage.

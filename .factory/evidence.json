@@ -95,6 +95,39 @@
           "wait": 900
         }
       ]
+    },
+    {
+      "label": "landing-ticker-desktop",
+      "path": "/#live-ledger",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "theme": "light",
+      "expect": "Live ledger",
+      "actions": [
+        {
+          "scrollTo": "#live-ledger"
+        },
+        {
+          "wait": 900
+        }
+      ]
+    },
+    {
+      "label": "landing-ticker-mobile",
+      "path": "/#live-ledger",
+      "viewport": "mobile",
+      "theme": "light",
+      "expect": "Live",
+      "actions": [
+        {
+          "scrollTo": "#live-ledger"
+        },
+        {
+          "wait": 900
+        }
+      ]
     }
   ]
 }
