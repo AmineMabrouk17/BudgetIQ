@@ -1,6 +1,9 @@
 /* The planner keeps its dense four-pillar data, softened into the same card and
    pill language as the dashboard. Theme tokens keep dark mode intact. */
+.page { min-width: 0; }
+.page > * { min-width: 0; }
 .page :global(.card) {
+  min-width: 0;
   border: 1px solid var(--bi-rule);
   border-radius: 22px;
   background: color-mix(in srgb, var(--bi-surface) 88%, transparent);
