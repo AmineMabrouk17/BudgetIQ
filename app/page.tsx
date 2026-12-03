@@ -1,6 +1,5 @@
 import { redirect } from "next/navigation";
 import { getUser } from "@/lib/supabase/server";
-import AnnouncementBar from "@/components/landing/AnnouncementBar";
 import LandingNav from "@/components/landing/LandingNav";
 import LandingHero from "@/components/landing/LandingHero";
 import TickerStrip from "@/components/landing/TickerStrip";
@@ -26,7 +25,6 @@ export default async function Home() {
       >
         Skip to content
       </a>
-      <AnnouncementBar />
       <LandingNav />
       <main id="main">
         <LandingHero />

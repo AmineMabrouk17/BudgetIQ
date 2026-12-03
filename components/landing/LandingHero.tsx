@@ -1,15 +1,30 @@
 import Link from "next/link";
-import AnimatedHeroTitle from "@/components/landing/AnimatedHeroTitle";
+import {
+  Check,
+  EyeOff,
+  Infinity,
+  Server,
+  ShieldCheck,
+  Sparkles,
+} from "lucide-react";
 import ArrowUpRightIcon from "@/components/landing/ArrowUpRightIcon";
 import HeroMockup from "@/components/landing/HeroMockup";
 
-function GithubIcon() {
+const HEADLINE = [
+  { text: "The AI finance app", delay: "60ms" },
+  { text: "that keeps your", delay: "130ms" },
+  { text: "money in view", delay: "200ms" },
+];
+
+const GITHUB_URL = "https://github.com/AmineMabrouk17/BudgetIQ";
+
+function GithubIcon({ className = "h-4 w-4" }: { className?: string }) {
   return (
     <svg
       aria-hidden="true"
       viewBox="0 0 24 24"
       fill="currentColor"
-      className="h-4 w-4"
+      className={className}
     >
       <path
         fillRule="evenodd"
@@ -20,52 +35,133 @@ function GithubIcon() {
   );
 }
 
+function TrophyIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      className="shrink-0"
+    >
+      <path d="M7 4h10v4a5 5 0 0 1-10 0V4Z" fill="#e9b83f" />
+      <path
+        d="M7 5H4v2a4 4 0 0 0 4 4M17 5h3v2a4 4 0 0 1-4 4"
+        stroke="#c9962a"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+      <path
+        d="M12 13v4"
+        stroke="#c9962a"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+      <path d="M8.5 20h7l-.8-3h-5.4l-.8 3Z" fill="#e9b83f" />
+    </svg>
+  );
+}
+
+const badges = [
+  {
+    label: "Open source",
+    icon: <GithubIcon className="h-4 w-4" />,
+  },
+  {
+    label: "RLS private",
+    icon: <ShieldCheck size={16} strokeWidth={1.7} aria-hidden="true" />,
+  },
+  {
+    label: "Gemini AI",
+    icon: <Sparkles size={16} strokeWidth={1.8} aria-hidden="true" />,
+  },
+  {
+    label: "Free forever",
+    icon: <Infinity size={18} strokeWidth={1.7} aria-hidden="true" />,
+  },
+  {
+    label: "No ads",
+    icon: <EyeOff size={16} strokeWidth={1.7} aria-hidden="true" />,
+  },
+  {
+    label: "Self-hosted",
+    icon: <Server size={16} strokeWidth={1.7} aria-hidden="true" />,
+  },
+];
+
+/**
+ * The landing hero: a pastel stage, one condensed statement, and the product
+ * as a physical object. The proof row replaces the usual award badges with
+ * claims BudgetIQ can actually back.
+ */
 export default function LandingHero() {
   return (
-    <section className="relative overflow-hidden border-b border-rule">
-      <div className="mx-auto grid max-w-6xl gap-14 px-6 pb-16 pt-14 lg:grid-cols-12 lg:items-center lg:gap-8 lg:px-10 lg:pb-24 lg:pt-16">
-        <div className="lg:col-span-7 lg:pr-10">
-          <AnimatedHeroTitle
-            lines={["Say what", "you spent.", "It’s already logged."]}
-            voiceLineIndex={2}
-          />
+    <section
+      aria-labelledby="hero-title"
+      className="px-3 pb-3 pt-3 sm:px-4 sm:pb-4 sm:pt-4"
+    >
+      <div className="lh-stage mx-auto max-w-[1400px]">
+        <div className="lh-noise" />
+        <div className="lh-grid">
+          <div className="lh-copy">
+            <h1 id="hero-title" className="lh-headline">
+              {HEADLINE.map(({ text, delay }) => (
+                <span key={text} className="lh-line">
+                  <span style={{ animationDelay: delay }}>{text} </span>
+                </span>
+              ))}
+            </h1>
 
-          <p className="mt-6 max-w-[46ch] text-pretty text-[17px] leading-[1.62] text-ink-soft lg:text-[18px] lg:leading-[1.6]">
-            BudgetIQ tracks your Income, Expenses, and Assets in one place.
-            Describe a transaction the way you would say it out loud, and the
-            AI assistant logs it after one quick confirmation.
-          </p>
+            <p className="lh-sub">
+              Income, expenses and assets in one calm place. Say what you
+              spent, and your <em>AI assistant</em> logs it after one tap.
+            </p>
 
-          <div className="mt-9 flex flex-wrap items-center gap-2 sm:gap-3">
-            <Link
-              href="/login"
-              className="group inline-flex items-center gap-2 bg-ink px-3.5 py-3.5 text-[15px] font-semibold text-canvas transition-colors hover:bg-signal hover:text-on-signal sm:px-6"
-            >
-              Get started free
-              <ArrowUpRightIcon />
-            </Link>
-            <a
-              href="https://github.com/AmineMabrouk17/BudgetIQ"
-              className="inline-flex items-center gap-2 border border-rule-strong px-3.5 py-3.5 text-[15px] font-semibold text-ink transition-colors hover:border-ink hover:bg-surface sm:px-6"
-            >
-              <GithubIcon />
-              View on GitHub
-            </a>
+            <div className="lh-cta-row">
+              <Link href="/login" className="lh-cta group">
+                Get started
+                <ArrowUpRightIcon className="h-[17px] w-[17px]" />
+              </Link>
+              <a
+                href={GITHUB_URL}
+                className="lh-ghost hidden sm:inline-flex"
+                aria-label="View BudgetIQ on GitHub"
+              >
+                <GithubIcon className="h-[15px] w-[15px]" />
+                View on GitHub
+              </a>
+            </div>
+
+            <p className="lh-note">
+              <Check
+                size={14}
+                strokeWidth={2.4}
+                className="text-positive"
+                aria-hidden="true"
+              />
+              <span>
+                <strong>Free forever</strong> · no credit card
+              </span>
+            </p>
           </div>
 
-          <p className="mt-10 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-rule pt-4 text-[10px] font-medium uppercase tracking-[0.16em] text-ink-mute">
-            <span>Free forever</span>
-            <span aria-hidden="true" className="h-3 w-px bg-rule-strong" />
-            <span>Open source</span>
-            <span aria-hidden="true" className="h-3 w-px bg-rule-strong" />
-            <span>No ads</span>
-            <span aria-hidden="true" className="h-3 w-px bg-rule-strong" />
-            <span>Your data, yours</span>
-          </p>
-        </div>
-
-        <div className="w-full lg:col-span-5">
           <HeroMockup />
+
+          <div className="lh-proof">
+            <p className="lh-proof-label">
+              <TrophyIcon />
+              The open-source app for your finances
+            </p>
+            <ul className="lh-badges" aria-label="What BudgetIQ gives you">
+              {badges.map(({ label, icon }) => (
+                <li key={label} className="lh-badge">
+                  {icon}
+                  <span>{label}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </div>
     </section>
