@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useCurrencyFormatter } from "@/lib/currency/use-display-currency";
 import { computeBudgetTargets } from "@/lib/salary-planner";
+import styles from "@/components/salary-planner/salary-planner.module.css";
 import { saveSalaryPlanAction, clearAdvisorChatAction } from "@/app/actions/salary-planner";
 import MarkdownMessage from "@/components/ai/MarkdownMessage";
 import type { SalaryPlan, PlannerChatMessage } from "@/types/salary-planner";
@@ -129,7 +130,7 @@ export default function SalaryPlannerView({ initialPlan }: { initialPlan: Salary
   }
 
   return (
-    <div className="space-y-8">
+    <div className={`${styles.page} space-y-8`}>
       {/* Top Banner / Salary Controls */}
       <div className="card bg-base-100 border border-base-200 shadow-sm">
         <div className="card-body gap-6">

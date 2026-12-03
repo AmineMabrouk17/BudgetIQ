@@ -1,0 +1,34 @@
+/* The planner keeps its dense four-pillar data, softened into the same card and
+   pill language as the dashboard. Theme tokens keep dark mode intact. */
+.page :global(.card) {
+  border: 1px solid var(--bi-rule);
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--bi-surface) 88%, transparent);
+  box-shadow: 0 20px 46px -42px rgb(16 24 40 / 0.5);
+}
+.page :global(.badge) {
+  border-radius: 999px;
+  padding-inline: 0.65rem;
+}
+.page :global(progress) {
+  width: 100%;
+  height: 8px;
+  overflow: hidden;
+  appearance: none;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bi-surface-2) 65%, transparent);
+}
+.page :global(progress::-webkit-progress-bar) {
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bi-surface-2) 65%, transparent);
+}
+.page :global(progress::-webkit-progress-value) {
+  border-radius: 999px;
+}
+.page :global(progress::-moz-progress-bar) {
+  border-radius: 999px;
+}
+.page :global(.input) {
+  border-radius: 14px;
+}
