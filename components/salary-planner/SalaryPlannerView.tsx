@@ -172,15 +172,15 @@ export default function SalaryPlannerView({ initialPlan }: { initialPlan: Salary
             </div>
 
             <div className="form-control justify-center">
-              <label className="label cursor-pointer justify-start gap-4">
+              <label className="label cursor-pointer !flex-wrap justify-start gap-4">
                 <input
                   type="checkbox"
                   className="checkbox checkbox-primary"
                   checked={hasDependents}
                   onChange={(e) => setHasDependents(e.target.checked)}
                 />
-                <div>
-                  <span className="label-text font-semibold">Do you support a family or have family commitments?</span>
+                <div className="min-w-0 flex-1">
+                  <span className="label-text whitespace-normal font-semibold">Do you support a family or have family commitments?</span>
                   <p className="text-xs text-base-content/60">
                     Raises the emergency fund target from 3–6 months to a full year (12 months).
                   </p>
