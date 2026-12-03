@@ -6,6 +6,7 @@ import DashboardAnalytics from "@/components/dashboard/DashboardAnalytics";
 import DashboardTransactions from "@/components/dashboard/DashboardTransactions";
 import RatesNotice from "@/components/dashboard/RatesNotice";
 import SectionError from "@/components/dashboard/SectionError";
+import styles from "@/components/dashboard/dashboard.module.css";
 import {
   AnalyticsSkeleton,
   SummaryCardsSkeleton,
@@ -33,11 +34,9 @@ export default async function DashboardPage({
   // Each section also gets its own error boundary: one failed query leaves the
   // other two sections usable instead of replacing the whole dashboard.
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4 pb-4 sm:p-6 lg:pb-28">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold text-base-content sm:text-3xl">
-          Dashboard
-        </h1>
+    <div className={styles.page}>
+      <header className={styles.head}>
+        <h1 className={styles.title}>Dashboard</h1>
         <DashboardActions />
       </header>
       <RatesNotice />
