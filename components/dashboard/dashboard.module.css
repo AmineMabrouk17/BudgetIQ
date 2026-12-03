@@ -331,3 +331,92 @@
   color: var(--bi-ink);
   box-shadow: 0 4px 12px -8px rgb(16 24 40 / 0.4);
 }
+
+/* Summary cards: explicit classes used by SummaryCards.tsx. */
+.summaryGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.summaryCard {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--bi-rule);
+  border-radius: 20px;
+  background: linear-gradient(
+    150deg,
+    var(--bi-surface) 0%,
+    color-mix(in srgb, var(--bi-surface) 88%, #dbe7f6 12%) 100%
+  );
+  box-shadow: 0 18px 40px -40px rgb(16 24 40 / 0.45);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.summaryCard:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 24px 48px -38px rgb(16 24 40 / 0.5);
+}
+
+.summaryLabel {
+  color: var(--bi-ink-mute);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.summaryPeriod {
+  margin-top: 0.25rem;
+  color: var(--bi-ink-mute);
+  font-size: 0.6875rem;
+  line-height: 1.35;
+}
+
+.summaryIcon {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--bi-signal) 9%, transparent);
+}
+
+.summaryValue {
+  color: var(--bi-ink);
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.summaryContext,
+.summaryNote {
+  color: var(--bi-ink-mute);
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+.summaryNote {
+  font-size: 0.6875rem;
+}
+
+@media (min-width: 768px) {
+  .summaryGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1280px) {
+  .summaryGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
