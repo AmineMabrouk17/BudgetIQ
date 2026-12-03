@@ -157,7 +157,7 @@ export default function SalaryPlannerView({ initialPlan }: { initialPlan: Salary
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-base-200">
-            <div className="form-control">
+            <div className="form-control min-w-0">
               <label className="label">
                 <span className="label-text font-semibold">Monthly Salary</span>
               </label>
@@ -167,7 +167,7 @@ export default function SalaryPlannerView({ initialPlan }: { initialPlan: Salary
                 value={salary || ""}
                 onChange={(e) => setSalary(Number(e.target.value))}
                 placeholder="Enter your monthly salary (e.g. 5000)"
-                className="input input-bordered w-full font-bold text-lg"
+                className="input input-bordered w-full min-w-0 font-bold text-lg"
               />
             </div>
 
