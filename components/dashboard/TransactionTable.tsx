@@ -32,6 +32,7 @@ import { formatDate } from "@/lib/format";
 import { requestAddTransaction } from "@/lib/quick-actions";
 import { useAssistant } from "@/components/ai/assistant-context";
 import ScopeFilter from "@/components/dashboard/ScopeFilter";
+import styles from "@/components/dashboard/transactions.module.css";
 
 const TYPE_CONFIG: Record<
   TransactionType,
@@ -367,9 +368,9 @@ export default function TransactionTable({
   }
 
   return (
-    <div className="card w-full overflow-hidden border border-base-content/10 bg-base-100 shadow-sm">
+    <div className={styles.container}>
       {/* Top Toolbar */}
-      <div className="border-b border-base-content/5 p-5 sm:p-6">
+      <div className={styles.toolbar}>
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           {/* Header Title + Stats Count Badge */}
           <div className="flex items-center gap-3">
@@ -412,7 +413,7 @@ export default function TransactionTable({
                   setSearchQuery(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="input input-sm w-full rounded-full border-base-content/15 bg-base-200/40 pl-8.5 pr-8 text-xs transition-colors placeholder:text-base-content/50 focus:border-primary focus:bg-base-100 focus:outline-none focus:ring-2 focus:ring-primary/20"
+                className={`${styles.search} input input-sm w-full pl-8.5 pr-8 text-xs text-base-content placeholder:text-base-content/50 outline-none`}
               />
               {searchQuery ? (
                 <button
@@ -438,7 +439,7 @@ export default function TransactionTable({
             <div
               role="group"
               aria-label="Rows per page"
-              className="flex items-center rounded-full border border-base-content/10 bg-base-200/40 p-0.5 text-xs"
+              className={styles.sizePills}
             >
               {[10, 25, 50].map((size) => (
                 <button
@@ -449,11 +450,7 @@ export default function TransactionTable({
                     setPageSize(size);
                     setCurrentPage(1);
                   }}
-                  className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors ${
-                    pageSize === size
-                      ? "bg-base-100 text-base-content shadow-sm ring-1 ring-base-content/5"
-                      : "text-base-content/60 hover:text-base-content"
-                  }`}
+                  className={pageSize === size ? styles.sizePillActive : styles.sizePill}
                 >
                   {size}
                 </button>
@@ -652,7 +649,7 @@ export default function TransactionTable({
                     return (
                       <tr
                         key={t.id}
-                        className="group animate-in fade-in slide-in-from-bottom-1 duration-150 hover:bg-base-200/40 motion-reduce:animate-none"
+                        className={`${styles.row} group animate-in fade-in slide-in-from-bottom-1 duration-150 motion-reduce:animate-none`}
                       >
                         {/* Title */}
                         <td className="py-3.5 pl-6 font-medium text-base-content">
