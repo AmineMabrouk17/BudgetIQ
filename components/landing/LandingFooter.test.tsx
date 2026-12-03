@@ -10,15 +10,15 @@ describe("LandingFooter", () => {
       screen.getByText(/budgetiq · open source under mit/i)
     ).toBeInTheDocument();
 
-    for (const anchor of [
-      "Features",
-      "How it works",
-      "Why BudgetIQ",
-      "FAQ",
+    for (const { href, label } of [
+      { href: "#features", label: "Features" },
+      { href: "#how-it-works", label: "How it works" },
+      { href: "#proof", label: "Why BudgetIQ" },
+      { href: "#faq", label: "FAQ" },
     ]) {
-      expect(
-        screen.getByRole("link", { name: anchor })
-      ).toBeInTheDocument();
+      const link = screen.getByRole("link", { name: label });
+      expect(link).toBeInTheDocument();
+      expect(link).toHaveAttribute("href", href);
     }
 
     const github = screen.getByRole("link", { name: /github/i });
