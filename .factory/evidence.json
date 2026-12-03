@@ -1,125 +1,40 @@
 {
   "routes": [
     {
-      "label": "dashboard-demo-user",
+      "label": "summary-desktop",
       "path": "/dashboard",
-      "viewport": "desktop",
-      "theme": "light",
+      "viewport": { "width": 1440, "height": 1000 },
+      "theme": "dark",
       "auth": true,
-      "expect": "Preview demo purchase"
+      "expect": "Income + Assets − Expenses, since your first entry",
+      "actions": [{ "wait": 2000 }]
     },
     {
-      "label": "navbar-user-menu",
+      "label": "summary-laptop",
       "path": "/dashboard",
-      "viewport": "desktop",
-      "theme": "light",
+      "viewport": { "width": 1024, "height": 900 },
+      "theme": "dark",
       "auth": true,
-      "actions": [{ "click": "[aria-label=\"User profile menu\"]" }],
-      "expect": "Sign out"
+      "expect": "median of last 3 cycles",
+      "actions": [{ "wait": 2000 }]
     },
     {
-      "label": "landing-hero",
-      "path": "/",
-      "viewport": "desktop",
-      "theme": "light",
-      "expect": "Say what\nyou spent."
-    },
-    {
-      "label": "landing-hero-mobile",
-      "path": "/",
-      "viewport": "mobile",
-      "theme": "light",
-      "expect": "Say what\nyou spent."
-    },
-    {
-      "label": "landing-hero-dark",
-      "path": "/",
-      "viewport": "desktop",
+      "label": "summary-tablet",
+      "path": "/dashboard",
+      "viewport": { "width": 768, "height": 1024 },
       "theme": "dark",
-      "expect": "Say what\nyou spent."
+      "auth": true,
+      "expect": "median of last 3 cycles",
+      "actions": [{ "wait": 2000 }]
     },
     {
-      "label": "landing-hero-mobile-dark",
-      "path": "/",
-      "viewport": "mobile",
+      "label": "summary-mobile",
+      "path": "/dashboard",
+      "viewport": { "width": 375, "height": 812 },
       "theme": "dark",
-      "expect": "Say what\nyou spent."
-    },
-    {
-      "label": "landing-ledger",
-      "path": "/#live-ledger",
-      "viewport": "desktop",
-      "theme": "light",
-      "actions": [{ "scrollTo": "#live-ledger" }],
-      "expect": "LIVE LEDGER"
-    },
-    {
-      "label": "landing-features",
-      "path": "/#features",
-      "viewport": "desktop",
-      "theme": "light",
-      "actions": [{ "scrollTo": "#features" }]
-    },
-    {
-      "label": "landing-how-it-works",
-      "path": "/#how-it-works",
-      "viewport": "desktop",
-      "theme": "light",
-      "actions": [{ "scrollTo": "#how-it-works" }]
-    },
-    {
-      "label": "landing-how-it-works-dark",
-      "path": "/#how-it-works",
-      "viewport": "desktop",
-      "theme": "dark",
-      "actions": [{ "scrollTo": "#how-it-works" }]
-    },
-    {
-      "label": "landing-proof",
-      "path": "/#proof",
-      "viewport": "desktop",
-      "theme": "light",
-      "actions": [{ "scrollTo": "#proof" }],
-      "expect": "Users can manage their own transactions"
-    },
-    {
-      "label": "landing-proof-mobile",
-      "path": "/#proof",
-      "viewport": "mobile",
-      "theme": "light",
-      "actions": [{ "scrollTo": "#proof" }],
-      "expect": "Users can manage their own transactions"
-    },
-    {
-      "label": "landing-proof-dark",
-      "path": "/#proof",
-      "viewport": "desktop",
-      "theme": "dark",
-      "actions": [{ "scrollTo": "#proof" }],
-      "expect": "Users can manage their own transactions"
-    },
-    {
-      "label": "landing-faq-mobile",
-      "path": "/#faq",
-      "viewport": "mobile",
-      "theme": "light",
-      "actions": [{ "scrollTo": "#faq" }]
-    },
-    {
-      "label": "landing-cta",
-      "path": "/#cta",
-      "viewport": "desktop",
-      "theme": "light",
-      "actions": [{ "scrollTo": "#cta" }],
-      "expect": "Start tracking\nyour money"
-    },
-    {
-      "label": "landing-cta-dark",
-      "path": "/#cta",
-      "viewport": "desktop",
-      "theme": "dark",
-      "actions": [{ "scrollTo": "#cta" }],
-      "expect": "Start tracking\nyour money"
+      "auth": true,
+      "expect": "median of last 3 cycles",
+      "actions": [{ "wait": 2000 }]
     }
   ]
 }

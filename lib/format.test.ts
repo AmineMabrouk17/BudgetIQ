@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { formatDate, formatMoneyDelta, formatRateDelta } from "@/lib/format";
+import {
+  formatDate,
+  formatMoneyDelta,
+  formatMoneyDeltaParts,
+  formatRateDelta,
+} from "@/lib/format";
 
 describe("formatMoneyDelta", () => {
   const usd = (amount: number) => `$${amount.toFixed(2)}`;
@@ -30,6 +35,22 @@ describe("formatMoneyDelta", () => {
     expect(formatMoneyDelta({ value: -20, percentage: -5 }, usd)).toBe(
       "−$20.00 (−5.0%)"
     );
+  });
+});
+
+describe("formatMoneyDeltaParts", () => {
+  const usd = (amount: number) => `$${amount.toFixed(2)}`;
+
+  it("returns the amount and percentage separately", () => {
+    expect(
+      formatMoneyDeltaParts({ value: 761, percentage: 12.3 }, usd)
+    ).toEqual({ value: "+$761.00", percentage: "+12.3%" });
+  });
+
+  it("returns a null percentage when the data has none", () => {
+    expect(
+      formatMoneyDeltaParts({ value: -10, percentage: null }, usd)
+    ).toEqual({ value: "−$10.00", percentage: null });
   });
 });
 

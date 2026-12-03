@@ -78,3 +78,21 @@ describe("loadRates", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("retryRates", () => {
+  it("asks the endpoint again after a failed load", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({ ok: false, json: async () => ({}) })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ rates: { EUR: 0.9 } }) });
+    vi.stubGlobal("fetch", fetchMock);
+    vi.resetModules();
+    const mod = await import("@/lib/currency/use-display-currency");
+
+    expect(await mod.loadRates()).toEqual({});
+    // The user pressed "Retry": that must be a new request, not the cached
+    // failure, or the button would do nothing at all.
+    expect(await mod.retryRates()).toEqual({ EUR: 0.9 });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+});

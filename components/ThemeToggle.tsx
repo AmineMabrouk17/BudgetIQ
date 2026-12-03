@@ -50,10 +50,12 @@ export default function ThemeToggle() {
 
   const isDark = theme === "dark";
 
+  // daisyUI scale, like everything else in the app navbar. The landing page's
+  // `border-rule` tokens belong to the landing surface.
   return (
     <button
       type="button"
-      className="inline-flex h-11 w-11 items-center justify-center rounded-sm border border-rule text-ink-soft transition-colors hover:border-rule-strong hover:text-ink"
+      className="btn btn-ghost btn-sm btn-square text-base-content/70 hover:text-base-content"
       onClick={toggle}
       aria-label={`Switch to ${isDark ? "light" : "dark"} theme`}
     >

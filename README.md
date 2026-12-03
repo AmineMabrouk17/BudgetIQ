@@ -4,11 +4,23 @@
 
 # BudgetIQ
 
+
+
+
+
+
+https://github.com/user-attachments/assets/42571108-7901-4e06-9e87-0065b5011343
+
+
+
+
+
+
 ### Your money, finally under control.
 
 BudgetIQ is a personal finance app you can host yourself. You track your **income**, **expenses** and **assets** in one place — or just type a sentence like *"I spent $45 on groceries today"* and let the built-in **AI assistant** record it for you after one confirmation click.
 
-The dashboard then shows where you stand: net balance, income, spending, savings rate, charts, and any extra metrics you build yourself. A separate **Salary Planner** helps you plan a monthly salary across four pillars with AI guidance.
+The dashboard then shows where you stand: net balance, income, spending, savings rate and charts, with the comparisons anchored to your actual payday. A separate **Salary Planner** helps you plan a monthly salary across four pillars with AI guidance.
 
 The source code is public on GitHub, there is a free hosted demo, there are no ads, and all your data lives in your own Supabase project.
 
@@ -75,9 +87,8 @@ The source code is public on GitHub, there is a free hosted demo, there are no a
 
 ### See the big picture
 
-- **Summary cards** for Net Balance, Income, Spending and Savings Rate, each with a month-over-month comparison where it makes sense. Assets count toward Net Balance.
+- **Summary cards** for Net Balance, Income, Spending and Savings Rate. Income, Spending and Savings Rate compare **day N of your current pay cycle** with the median of the last three cycles, so a salary that lands between the 5th and the 12th no longer makes the cards jump. Assets count toward Net Balance.
 - **Three chart tabs**: Cash Flow, Spending Trajectory, and Category Breakdown (donut or ranked list).
-- **Custom KPI cards.** Add your own metrics, for example "restaurant spending this month" or "75% of monthly expenses", and edit or delete them at any time.
 
 ### Plan a salary
 
@@ -109,7 +120,7 @@ Pick a **display currency** from 16 options in the header. Every money figure on
 
 These boundaries are deliberate, so nobody expects something the code does not do:
 
-- **Not a budgeting/limits app.** The Salary Planner gives guidance and the custom KPI "budget remaining" operation can show a number, but BudgetIQ does not set, enforce or alert on budgets.
+- **Not a budgeting/limits app.** The Salary Planner gives guidance, but BudgetIQ does not set, enforce or alert on budgets.
 - **Not a multi-currency ledger.** There is no per-transaction currency. Currency selection changes how numbers are *displayed*, not what is stored.
 - **Not a generic chatbot.** The assistant is for logging money and answering finance questions; it is not a general-purpose bot.
 - **No transaction editing yet.** You can add and delete transactions, but not change an existing one.
@@ -145,7 +156,7 @@ Next.js app  ──────► Supabase
 | `/api/salary-planner/chat` | `app/api/salary-planner/chat/route.ts` | AI strategist for the planner. |
 | `/api/currency-rates` | `app/api/currency-rates/route.ts` | Exchange rates for the display currency. |
 
-Data is written through **Server Actions** in `app/actions/` (transactions, KPIs, salary plan, admin, auth) and read through small data-layer modules in `lib/`.
+Data is written through **Server Actions** in `app/actions/` (transactions, salary plan, admin, auth) and read through small data-layer modules in `lib/`.
 
 ---
 
@@ -201,7 +212,7 @@ Open your Supabase project → **SQL Editor** and run [`supabase/apply-all.sql`]
 | --- | --- |
 | `transactions` | Income, expenses and assets (plus personal/business scope) |
 | `profiles` | One profile per user, created automatically on sign-up |
-| `custom_kpis` | User-defined summary cards |
+| `custom_kpis` | Legacy table from the retired custom-KPI cards; nothing reads it now |
 | `salary_budget_plans` | Salary, four-pillar actuals, AI advice and chat history |
 | `currency_rates` | Cached exchange rates (public reference data, no RLS) |
 
@@ -229,8 +240,7 @@ Open [http://localhost:3000](http://localhost:3000). If you set up Supabase corr
 2. **Add a transaction** with the button at the top of `/dashboard`. Pick "Expense", type "Coffee", enter `4.50`, choose a category and save.
 3. **Try the assistant.** Open the chat drawer from the dashboard and write "I earned 800 dollars from a freelance project today". Confirm the suggestion it offers.
 4. **Look at the charts** and switch between Cash Flow, Spending Trajectory and Category Breakdown.
-5. **Add a KPI** with "Add KPI" in the Financial Summary section — for example, total expenses this month.
-6. **Open the Salary Planner** from the sidebar or header, enter a monthly salary and ask the advisor: "Here is everything I pay: rent 600, groceries 250, gym 40".
+5. **Open the Salary Planner** from the sidebar or header, enter a monthly salary and ask the advisor: "Here is everything I pay: rent 600, groceries 250, gym 40".
 
 ---
 
@@ -267,9 +277,11 @@ The plan is stored per user in `salary_budget_plans` and includes the conversati
 
 Amounts are plain USD numbers in the database and have no currency column. The header dropdown stores your choice in a cookie, and rates are fetched from the free, keyless [exchangerate-api.com](https://www.exchangerate-api.com) open endpoint, cached in Supabase for about 24 hours, and reused if the API is down. When you enter an amount in a non-USD currency, the app converts it back to USD before saving. See [ADR-0001](docs/adr/0001-display-only-currency.md).
 
-### Custom KPIs
+### Pay-cycle comparisons
 
-A KPI is a small formula: **source** (income, expense, balance or category) + **scope** (all / personal / business) + **timeframe** (this month, last month, last 30 days, year to date, all time) + **operation** (sum, percentage or budget remaining). Cards are created, edited and deleted through Server Actions in `app/actions/kpis.ts`.
+The three comparison cards do not use calendar months. The dashboard detects each month's payday from the transactions (the month's largest income, at least 20 days after the previous anchor), starts a cycle on that day, and compares **the same day of the cycle** with the **median of the last three cycles**. Spending is compared as a daily rate because a cycle can be shorter than the elapsed days; income and savings compare the matched windows, each of which contains its own salary.
+
+That is what stops the cards jumping when salary lands on the 6th one month and the 9th the next. Before the first income entry there is no anchor, so the cards fall back to the old month-to-date comparison. The engine lives in `lib/pay-cycle.ts`; the aggregation lives in `lib/summary.ts`.
 
 ### Admin area
 
@@ -297,7 +309,7 @@ app/
     salary-planner/       Salary Planner page
     admin/                Password-locked admin page
     layout.tsx            Auth guard, navbar and sidebar
-  actions/                Server Actions: auth, transactions, KPIs, salary plan, admin
+  actions/                Server Actions: auth, transactions, salary plan, admin
   api/
     chat/                 AI assistant endpoint
     salary-planner/chat/  AI strategist endpoint
@@ -305,7 +317,7 @@ app/
   auth/callback/          OAuth code exchange
 components/
   ai/                     Chat drawer, message bubbles, transaction confirmation card
-  dashboard/              Summary cards, KPI modal, charts, transaction table, modals
+  dashboard/              Summary cards, charts, transaction table, modals
   landing/                Public landing page sections
   salary-planner/         Planner UI
   admin/                  Admin lock and users table

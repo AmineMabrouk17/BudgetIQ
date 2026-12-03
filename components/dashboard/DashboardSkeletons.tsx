@@ -4,10 +4,24 @@
  * Each skeleton mirrors the box model of the component it stands in for, so
  * swapping the fallback for the real content does not reflow the page
  * (Cumulative Layout Shift) and the surrounding layout does not jump.
+ *
+ * Two rules keep that promise honest:
+ *   - one placeholder per real card, read from the same definition
+ *     `SummaryCards` maps over, and
+ *   - the same column counts as the real grid at every breakpoint.
+ * The pulse is decorative, so it stops for `prefers-reduced-motion`.
  */
 
+import { SUMMARY_CARDS } from "@/lib/dashboard-cards";
+
+const SUMMARY_GRID = "grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4";
+
 function Bar({ className }: { className: string }) {
-  return <div className={`animate-pulse rounded bg-base-300 ${className}`} />;
+  return (
+    <div
+      className={`animate-pulse rounded bg-base-300 motion-reduce:animate-none ${className}`}
+    />
+  );
 }
 
 export function SummaryCardsSkeleton() {
@@ -18,20 +32,24 @@ export function SummaryCardsSkeleton() {
           Financial Summary
         </h2>
       </div>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {Array.from({ length: 3 }, (_, index) => (
-          <div key={index} className="stat rounded-box bg-base-100 shadow">
-            <div className="stat-figure">
-              <Bar className="h-8 w-8" />
+      <div className={SUMMARY_GRID}>
+        {SUMMARY_CARDS.map((card) => (
+          <div
+            key={card.id}
+            className="flex h-full flex-col gap-4 rounded-box border border-base-content/10 bg-base-100 p-4 shadow-sm lg:p-5"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="space-y-2">
+                <Bar className="h-3 w-20" />
+                <Bar className="h-2.5 w-24" />
+              </div>
+              <Bar className="size-8 rounded-lg" />
             </div>
-            <div className="stat-title">
-              <Bar className="h-3 w-20" />
-            </div>
-            <div className="stat-value text-2xl">
-              <Bar className="h-6 w-28" />
-            </div>
-            <div className="stat-desc">
-              <Bar className="h-3 w-24" />
+            <Bar className="h-7 w-32" />
+            <div className="mt-auto space-y-2">
+              <Bar className="h-6 w-24 rounded-full" />
+              <Bar className="h-3 w-full" />
+              <Bar className="h-3 w-2/3" />
             </div>
           </div>
         ))}

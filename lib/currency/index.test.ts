@@ -4,6 +4,7 @@ import {
   CURRENCY_RATES_TTL_MS,
   convertFromUsd,
   formatCurrency,
+  hasRateFor,
   isRateStale,
   needsRateRefresh,
   pickRates,
@@ -45,8 +46,32 @@ describe("formatCurrency", () => {
     expect(formatCurrency(100, "JPY", { JPY: 150 })).toBe("¥15,000");
   });
 
-  it("falls back to the base amount when no rate is available", () => {
-    expect(formatCurrency(100, "EUR", {})).toBe("€100.00");
+  // Regression: the display currency used to relabel an unconverted USD amount
+  // with the target symbol. A Japanese user whose rate request failed saw
+  // $1,234 painted as ¥1,234 — the same number, a thousand times wrong.
+  it("never paints a foreign symbol on an unconverted amount", () => {
+    expect(formatCurrency(1234, "JPY", {})).toBe("$1,234.00");
+    expect(formatCurrency(100, "EUR", {})).toBe("$100.00");
+  });
+
+  it("treats a zero, negative, or non-finite rate as no rate at all", () => {
+    expect(formatCurrency(100, "EUR", { EUR: 0 })).toBe("$100.00");
+    expect(formatCurrency(100, "EUR", { EUR: -2 })).toBe("$100.00");
+    expect(formatCurrency(100, "EUR", { EUR: Number.NaN })).toBe("$100.00");
+  });
+
+  it("falls back per currency only when that currency's rate is missing", () => {
+    // A partial rates object must not silently degrade a currency it does
+    // cover; only the uncovered one falls back to the base currency.
+    expect(formatCurrency(100, "EUR", { EUR: 0.9, GBP: 1.2 })).toBe("€90.00");
+    expect(formatCurrency(100, "GBP", { EUR: 0.9 })).toBe("$100.00");
+  });
+
+  it("reports whether a currency can be converted", () => {
+    expect(hasRateFor("USD", {})).toBe(true);
+    expect(hasRateFor("JPY", { JPY: 150 })).toBe(true);
+    expect(hasRateFor("JPY", {})).toBe(false);
+    expect(hasRateFor("JPY", { JPY: 0 })).toBe(false);
   });
 
   it("falls back to the base currency for an unknown code", () => {

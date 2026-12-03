@@ -22,10 +22,10 @@ export default async function Navbar() {
 
   return (
     <header className="navbar sticky top-0 z-30 border-b border-base-300/50 bg-base-100/80 backdrop-blur">
-      <div className="navbar-start gap-4">
+      <div className="navbar-start gap-1 sm:gap-4">
         <Link
           href="/"
-          className="flex items-center gap-2 px-2 text-xl font-bold"
+          className="flex items-center gap-2 px-1 text-xl font-bold sm:px-2"
         >
           <Image
             src="/logo-icon-light.png"
@@ -34,19 +34,22 @@ export default async function Navbar() {
             height={32}
             className="h-8 w-8 rounded-lg"
           />
-          BudgetIQ
+          {/* The wordmark is the first thing to go at 375: the logo still
+              identifies the product, and the row has to fit a currency
+              select, a theme toggle and an avatar beside it. */}
+          <span className="hidden sm:inline">BudgetIQ</span>
         </Link>
 
         {user && (
           <Link
             href="/salary-planner"
-            className="btn btn-ghost btn-sm font-medium hover:bg-base-200"
+            className="btn btn-ghost btn-sm px-2 font-medium hover:bg-base-200 sm:px-3"
           >
             Salary Planner
           </Link>
         )}
       </div>
-      <div className="navbar-end gap-2 pr-3">
+      <div className="navbar-end gap-1 pr-2 sm:gap-2 sm:pr-3">
         <CurrencySelect />
         <ThemeToggle />
         {user ? (

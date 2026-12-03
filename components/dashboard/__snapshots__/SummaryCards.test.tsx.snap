@@ -13,211 +13,419 @@ exports[`SummaryCards > matches the summary snapshot 1`] = `
       >
         Financial Summary
       </h2>
-      <button
-        class="btn btn-ghost btn-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-        type="button"
-      >
-        <svg
-          aria-hidden="true"
-          class="lucide lucide-plus h-4 w-4"
-          fill="none"
-          height="24"
-          stroke="currentColor"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          stroke-width="2"
-          viewBox="0 0 24 24"
-          width="24"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <path
-            d="M5 12h14"
-          />
-          <path
-            d="M12 5v14"
-          />
-        </svg>
-        Add KPI
-      </button>
     </div>
     <div
-      class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+      class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4"
     >
-      <div
-        class="stat rounded-box bg-base-100 shadow"
+      <article
+        aria-labelledby="summary-netBalance-title"
+        class="flex h-full flex-col gap-4 rounded-box border border-base-content/10 bg-base-100 p-4 shadow-sm lg:p-5"
       >
         <div
-          class="stat-figure text-primary"
+          class="flex items-start justify-between gap-3"
         >
-          <svg
-            aria-hidden="true"
-            class="lucide lucide-wallet h-8 w-8"
-            fill="none"
-            height="24"
-            stroke="currentColor"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            viewBox="0 0 24 24"
-            width="24"
-            xmlns="http://www.w3.org/2000/svg"
+          <div
+            class="min-w-0"
           >
-            <path
-              d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"
-            />
-            <path
-              d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"
-            />
-          </svg>
+            <h3
+              class="text-[11px] font-semibold uppercase tracking-[0.08em] text-base-content/70"
+              id="summary-netBalance-title"
+            >
+              Net Balance
+            </h3>
+            <p
+              class="mt-1 text-[11px] leading-snug text-base-content/60"
+            >
+              all time
+            </p>
+          </div>
+          <span
+            aria-hidden="true"
+            class="grid size-8 shrink-0 place-items-center rounded-lg bg-base-content/5 text-primary"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-wallet size-4"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"
+              />
+              <path
+                d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"
+              />
+            </svg>
+          </span>
         </div>
-        <div
-          class="stat-title"
-        >
-          Net Balance
-        </div>
-        <div
-          class="stat-value text-2xl"
+        <p
+          class="ledger-num break-words text-2xl font-bold leading-tight text-base-content"
         >
           $15,000.00
-        </div>
+        </p>
         <div
-          class="stat-desc"
+          class="mt-auto space-y-2"
         >
-          Income + Assets − Expenses
+          <p
+            class="text-xs leading-snug text-base-content/60"
+            title="Income + Assets − Expenses, since your first entry"
+          >
+            Income + Assets − Expenses, since your first entry
+          </p>
         </div>
-      </div>
-      <div
-        class="stat rounded-box bg-base-100 shadow"
+      </article>
+      <article
+        aria-labelledby="summary-income-title"
+        class="flex h-full flex-col gap-4 rounded-box border border-base-content/10 bg-base-100 p-4 shadow-sm lg:p-5"
       >
         <div
-          class="stat-figure text-success"
+          class="flex items-start justify-between gap-3"
         >
-          <svg
-            aria-hidden="true"
-            class="lucide lucide-trending-up h-8 w-8"
-            fill="none"
-            height="24"
-            stroke="currentColor"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            viewBox="0 0 24 24"
-            width="24"
-            xmlns="http://www.w3.org/2000/svg"
+          <div
+            class="min-w-0"
           >
-            <path
-              d="M16 7h6v6"
-            />
-            <path
-              d="m22 7-8.5 8.5-5-5L2 17"
-            />
-          </svg>
+            <h3
+              class="text-[11px] font-semibold uppercase tracking-[0.08em] text-base-content/70"
+              id="summary-income-title"
+            >
+              Income
+            </h3>
+            <p
+              class="mt-1 text-[11px] leading-snug text-base-content/60"
+            >
+              pay cycle since 19 Nov
+            </p>
+          </div>
+          <span
+            aria-hidden="true"
+            class="grid size-8 shrink-0 place-items-center rounded-lg bg-base-content/5 text-success"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-trending-up size-4"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M16 7h6v6"
+              />
+              <path
+                d="m22 7-8.5 8.5-5-5L2 17"
+              />
+            </svg>
+          </span>
         </div>
-        <div
-          class="stat-title"
-        >
-          Income
-        </div>
-        <div
-          class="stat-value text-2xl"
+        <p
+          class="ledger-num break-words text-2xl font-bold leading-tight text-base-content"
         >
           $5,000.00
-        </div>
+        </p>
         <div
-          class="stat-desc"
+          class="mt-auto space-y-2"
         >
-          vs last month +$1,000.00 (+25.0%)
+          <div
+            class="group relative inline-flex flex-wrap items-center gap-x-2 gap-y-1"
+          >
+            <span
+              class="sr-only"
+            >
+              Income is up $1,000.00 (+25.0%) vs median of last 3 cycles, day 1–13. That is better than usual.
+            </span>
+            <span
+              aria-hidden="true"
+              class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-sm font-semibold border-success/30 bg-success/10 text-success"
+            >
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-arrow-up-right size-3.5 shrink-0"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M7 7h10v10"
+                />
+                <path
+                  d="M7 17 17 7"
+                />
+              </svg>
+              <span
+                class="ledger-num"
+              >
+                +$1,000.00
+              </span>
+            </span>
+            <span
+              aria-hidden="true"
+              class="text-[11px] font-medium text-base-content/60"
+            >
+              (+25.0%)
+            </span>
+            <span
+              aria-hidden="true"
+              class="pointer-events-none absolute bottom-full left-0 z-20 mb-2 w-max max-w-[18rem] rounded-lg border border-base-content/15 bg-base-200 px-3 py-2 text-left text-[11px] font-normal leading-snug text-base-content opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100"
+              role="presentation"
+            >
+              Income is up $1,000.00 (+25.0%) vs median of last 3 cycles, day 1–13. That is better than usual.
+            </span>
+          </div>
+          <p
+            class="text-xs leading-snug text-base-content/60"
+            title="vs median of last 3 cycles, day 1–13"
+          >
+            vs median of last 3 cycles, day 1–13
+          </p>
         </div>
-      </div>
-      <div
-        class="stat rounded-box bg-base-100 shadow"
+      </article>
+      <article
+        aria-labelledby="summary-spending-title"
+        class="flex h-full flex-col gap-4 rounded-box border border-base-content/10 bg-base-100 p-4 shadow-sm lg:p-5"
       >
         <div
-          class="stat-figure text-error"
+          class="flex items-start justify-between gap-3"
         >
-          <svg
-            aria-hidden="true"
-            class="lucide lucide-trending-down h-8 w-8"
-            fill="none"
-            height="24"
-            stroke="currentColor"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            viewBox="0 0 24 24"
-            width="24"
-            xmlns="http://www.w3.org/2000/svg"
+          <div
+            class="min-w-0"
           >
-            <path
-              d="M16 17h6v-6"
-            />
-            <path
-              d="m22 17-8.5-8.5-5 5L2 7"
-            />
-          </svg>
+            <h3
+              class="text-[11px] font-semibold uppercase tracking-[0.08em] text-base-content/70"
+              id="summary-spending-title"
+            >
+              Spending
+            </h3>
+            <p
+              class="mt-1 text-[11px] leading-snug text-base-content/60"
+            >
+              pay cycle since 19 Nov
+            </p>
+          </div>
+          <span
+            aria-hidden="true"
+            class="grid size-8 shrink-0 place-items-center rounded-lg bg-base-content/5 text-error"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-trending-down size-4"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M16 17h6v-6"
+              />
+              <path
+                d="m22 17-8.5-8.5-5 5L2 7"
+              />
+            </svg>
+          </span>
         </div>
-        <div
-          class="stat-title"
-        >
-          Spending
-        </div>
-        <div
-          class="stat-value text-2xl"
+        <p
+          class="ledger-num break-words text-2xl font-bold leading-tight text-base-content"
         >
           $2,000.00
-        </div>
+        </p>
         <div
-          class="stat-desc"
+          class="mt-auto space-y-2"
         >
-          vs last month −$1,000.00 (−33.3%)
+          <div
+            class="group relative inline-flex flex-wrap items-center gap-x-2 gap-y-1"
+          >
+            <span
+              class="sr-only"
+            >
+              Spending is down $1,000.00 (−33.3%) vs median of last 3 cycles, day 1–13. That is better than usual.
+            </span>
+            <span
+              aria-hidden="true"
+              class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-sm font-semibold border-success/30 bg-success/10 text-success"
+            >
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-arrow-down-right size-3.5 shrink-0"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="m7 7 10 10"
+                />
+                <path
+                  d="M17 7v10H7"
+                />
+              </svg>
+              <span
+                class="ledger-num"
+              >
+                −$1,000.00
+              </span>
+            </span>
+            <span
+              aria-hidden="true"
+              class="text-[11px] font-medium text-base-content/60"
+            >
+              (−33.3%)
+            </span>
+            <span
+              aria-hidden="true"
+              class="pointer-events-none absolute bottom-full left-0 z-20 mb-2 w-max max-w-[18rem] rounded-lg border border-base-content/15 bg-base-200 px-3 py-2 text-left text-[11px] font-normal leading-snug text-base-content opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100"
+              role="presentation"
+            >
+              Spending is down $1,000.00 (−33.3%) vs median of last 3 cycles, day 1–13. That is better than usual.
+            </span>
+          </div>
+          <p
+            class="text-xs leading-snug text-base-content/60"
+            title="vs median of last 3 cycles, day 1–13"
+          >
+            vs median of last 3 cycles, day 1–13
+          </p>
         </div>
-      </div>
-      <div
-        class="stat rounded-box bg-base-100 shadow"
+      </article>
+      <article
+        aria-labelledby="summary-savingsRate-title"
+        class="flex h-full flex-col gap-4 rounded-box border border-base-content/10 bg-base-100 p-4 shadow-sm lg:p-5"
       >
         <div
-          class="stat-figure text-info"
+          class="flex items-start justify-between gap-3"
         >
-          <svg
-            aria-hidden="true"
-            class="lucide lucide-piggy-bank h-8 w-8"
-            fill="none"
-            height="24"
-            stroke="currentColor"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            viewBox="0 0 24 24"
-            width="24"
-            xmlns="http://www.w3.org/2000/svg"
+          <div
+            class="min-w-0"
           >
-            <path
-              d="M11 17h3v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-3a3.16 3.16 0 0 0 2-2h1a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1h-1a5 5 0 0 0-2-4V3a4 4 0 0 0-3.2 1.6l-.3.4H11a6 6 0 0 0-6 6v1a5 5 0 0 0 2 4v3a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1z"
-            />
-            <path
-              d="M16 10h.01"
-            />
-            <path
-              d="M2 8v1a2 2 0 0 0 2 2h1"
-            />
-          </svg>
+            <h3
+              class="text-[11px] font-semibold uppercase tracking-[0.08em] text-base-content/70"
+              id="summary-savingsRate-title"
+            >
+              Savings Rate
+            </h3>
+            <p
+              class="mt-1 text-[11px] leading-snug text-base-content/60"
+            >
+              pay cycle since 19 Nov
+            </p>
+          </div>
+          <span
+            aria-hidden="true"
+            class="grid size-8 shrink-0 place-items-center rounded-lg bg-base-content/5 text-info"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-piggy-bank size-4"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M11 17h3v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-3a3.16 3.16 0 0 0 2-2h1a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1h-1a5 5 0 0 0-2-4V3a4 4 0 0 0-3.2 1.6l-.3.4H11a6 6 0 0 0-6 6v1a5 5 0 0 0 2 4v3a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1z"
+              />
+              <path
+                d="M16 10h.01"
+              />
+              <path
+                d="M2 8v1a2 2 0 0 0 2 2h1"
+              />
+            </svg>
+          </span>
         </div>
-        <div
-          class="stat-title"
-        >
-          Savings Rate
-        </div>
-        <div
-          class="stat-value text-2xl"
+        <p
+          class="ledger-num break-words text-2xl font-bold leading-tight text-base-content"
         >
           60%
-        </div>
+        </p>
         <div
-          class="stat-desc"
+          class="mt-auto space-y-2"
         >
-          vs last month +10.0 pp
+          <div
+            class="group relative inline-flex flex-wrap items-center gap-x-2 gap-y-1"
+          >
+            <span
+              class="sr-only"
+            >
+              Savings rate is up 10.0 pp vs median of last 3 cycles, day 1–13. That is better than usual.
+            </span>
+            <span
+              aria-hidden="true"
+              class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-sm font-semibold border-success/30 bg-success/10 text-success"
+            >
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-arrow-up-right size-3.5 shrink-0"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M7 7h10v10"
+                />
+                <path
+                  d="M7 17 17 7"
+                />
+              </svg>
+              <span
+                class="ledger-num"
+              >
+                +10.0 pp
+              </span>
+            </span>
+            <span
+              aria-hidden="true"
+              class="pointer-events-none absolute bottom-full left-0 z-20 mb-2 w-max max-w-[18rem] rounded-lg border border-base-content/15 bg-base-200 px-3 py-2 text-left text-[11px] font-normal leading-snug text-base-content opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100"
+              role="presentation"
+            >
+              Savings rate is up 10.0 pp vs median of last 3 cycles, day 1–13. That is better than usual.
+            </span>
+          </div>
+          <p
+            class="text-xs leading-snug text-base-content/60"
+            title="vs median of last 3 cycles, day 1–13"
+          >
+            vs median of last 3 cycles, day 1–13
+          </p>
         </div>
-      </div>
+      </article>
     </div>
   </section>
 </div>

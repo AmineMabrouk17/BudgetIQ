@@ -1,16 +1,69 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import {
+  ArrowDownRight,
+  ArrowUpRight,
+  Minus,
+  type LucideIcon,
+} from "lucide-react";
 import type { Summary } from "@/lib/summary";
 import { useCurrencyFormatter } from "@/lib/currency/use-display-currency";
-import { SUMMARY_CARDS } from "@/lib/dashboard-cards";
 import {
-  deleteCustomKPI,
-  listCustomKPIs,
-} from "@/app/actions/kpis";
-import type { EvaluatedKPI } from "@/lib/kpi-calculator";
-import KpiModal from "@/components/dashboard/KPIModal";
+  SUMMARY_CARDS,
+  type CardDelta,
+  type DeltaDirection,
+  type DeltaTone,
+} from "@/lib/dashboard-cards";
+
+const TONE_CLASSES: Record<DeltaTone, string> = {
+  positive: "border-success/30 bg-success/10 text-success",
+  negative: "border-error/30 bg-error/10 text-error",
+  neutral: "border-base-content/20 bg-base-content/5 text-base-content/70",
+};
+
+const DIRECTION_ICONS: Record<DeltaDirection, LucideIcon> = {
+  up: ArrowUpRight,
+  down: ArrowDownRight,
+  flat: Minus,
+};
+
+/**
+ * Good/bad is encoded three ways — icon, sign, and colour — so the delta is
+ * still readable without colour vision. The full sentence lives in an
+ * `sr-only` node and in a hover/focus tooltip, so the shortened chip never
+ * hides meaning.
+ */
+function DeltaChip({ delta }: { delta: CardDelta }) {
+  const Icon = DIRECTION_ICONS[delta.direction];
+
+  return (
+    <div className="group relative inline-flex flex-wrap items-center gap-x-2 gap-y-1">
+      <span className="sr-only">{delta.description}</span>
+      <span
+        aria-hidden="true"
+        className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-sm font-semibold ${TONE_CLASSES[delta.tone]}`}
+      >
+        <Icon className="size-3.5 shrink-0" />
+        <span className="ledger-num">{delta.value}</span>
+      </span>
+      {delta.detail ? (
+        <span
+          aria-hidden="true"
+          className="text-[11px] font-medium text-base-content/60"
+        >
+          {delta.detail}
+        </span>
+      ) : null}
+      <span
+        aria-hidden="true"
+        role="presentation"
+        className="pointer-events-none absolute bottom-full left-0 z-20 mb-2 w-max max-w-[18rem] rounded-lg border border-base-content/15 bg-base-200 px-3 py-2 text-left text-[11px] font-normal leading-snug text-base-content opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100"
+      >
+        {delta.description}
+      </span>
+    </div>
+  );
+}
 
 export default function SummaryCards({
   summary,
@@ -22,116 +75,76 @@ export default function SummaryCards({
   const format = useCurrencyFormatter();
   const cards = SUMMARY_CARDS;
 
-  const [kpis, setKpis] = useState<EvaluatedKPI[] | null>(null);
-  const [kpiError, setKpiError] = useState<string | null>(null);
-  const [reloadKey, setReloadKey] = useState(0);
-  const [modalOpen, setModalOpen] = useState(false);
-  const [editing, setEditing] = useState<EvaluatedKPI | null>(null);
-
-  const reload = useCallback(() => setReloadKey((k) => k + 1), []);
-
-  useEffect(() => {
-    let active = true;
-    listCustomKPIs().then((result) => {
-      if (!active) return;
-      if (result.ok) {
-        setKpis(result.kpis);
-        setKpiError(null);
-      } else {
-        setKpis([]);
-        setKpiError(result.error);
-      }
-    });
-    return () => {
-      active = false;
-    };
-  }, [reloadKey]);
-
-  function openEdit(kpi: EvaluatedKPI) {
-    setEditing(kpi);
-    setModalOpen(true);
-  }
-
-  function openCreate() {
-    setEditing(null);
-    setModalOpen(true);
-  }
-
-  function closeModal() {
-    setModalOpen(false);
-    setEditing(null);
-  }
-
-  function handleSaved() {
-    reload();
-  }
-
-  async function handleDelete(id: string) {
-    const result = await deleteCustomKPI(id);
-    if (!result.ok) setKpiError(result.error);
-    reload();
-  }
-
   return (
     <section aria-label="Financial summary">
       <div className="mb-4 flex items-center justify-between">
         <h2 className="text-lg font-semibold text-base-content">
           Financial Summary
         </h2>
-        <button
-          type="button"
-          className="btn btn-ghost btn-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-          onClick={openCreate}
-        >
-          <Plus className="h-4 w-4" aria-hidden="true" />
-          Add KPI
-        </button>
       </div>
 
-      {kpiError && <p className="mb-3 text-sm text-error">{kpiError}</p>}
-
-      {/* Unified inline grid for persona stats and custom KPIs */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {/* One real card per figure at every breakpoint: 1 column on phones,
+          2 on tablets, 4 on desktop. Plain flex cards instead of DaisyUI's
+          `.stat`, whose `nowrap` rows and dashed inline border clipped the
+          comparison text and left the icon outside the content flow. */}
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
         {cards.map((card) => {
           const Icon = card.icon;
           const ctx = { summary, format };
+          const period =
+            typeof card.period === "function"
+              ? card.period(summary)
+              : card.period;
+          const comparison = card.renderComparison(ctx);
           return (
-            <div key={card.id} className="stat rounded-box bg-base-100 shadow">
-              <div className={`stat-figure ${card.iconClass}`}>
-                <Icon className="h-8 w-8" />
+            <article
+              key={card.id}
+              aria-labelledby={`summary-${card.id}-title`}
+              className="flex h-full flex-col gap-4 rounded-box border border-base-content/10 bg-base-100 p-4 shadow-sm lg:p-5"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <h3
+                    id={`summary-${card.id}-title`}
+                    className="text-[11px] font-semibold uppercase tracking-[0.08em] text-base-content/70"
+                  >
+                    {card.title}
+                  </h3>
+                  <p className="mt-1 text-[11px] leading-snug text-base-content/60">
+                    {period}
+                  </p>
+                </div>
+                <span
+                  aria-hidden="true"
+                  className={`grid size-8 shrink-0 place-items-center rounded-lg bg-base-content/5 ${card.iconClass}`}
+                >
+                  <Icon className="size-4" />
+                </span>
               </div>
-              <div className="stat-title">{card.title}</div>
-              <div className="stat-value text-2xl">{card.renderValue(ctx)}</div>
-              <div className="stat-desc">{card.renderSubtitle(ctx)}</div>
-            </div>
+
+              <p className="ledger-num break-words text-2xl font-bold leading-tight text-base-content">
+                {card.renderValue(ctx)}
+              </p>
+
+              <div className="mt-auto space-y-2">
+                {comparison.delta ? (
+                  <DeltaChip delta={comparison.delta} />
+                ) : null}
+                <p
+                  className="text-xs leading-snug text-base-content/60"
+                  title={comparison.context}
+                >
+                  {comparison.context}
+                </p>
+                {comparison.note ? (
+                  <p className="text-[11px] leading-snug text-base-content/60">
+                    {comparison.note}
+                  </p>
+                ) : null}
+              </div>
+            </article>
           );
         })}
-
-        {kpis?.map(({ kpi, result }) => (
-          <div key={kpi.id} className="stat rounded-box bg-base-100 shadow">
-            <div className="stat-figure flex gap-1">
-              <button
-                className="btn btn-ghost btn-xs btn-circle"
-                aria-label={`Edit ${kpi.title}`}
-                onClick={() => openEdit({ kpi, result })}
-              >
-                <Pencil className="h-3.5 w-3.5" />
-              </button>
-              <button
-                className="btn btn-ghost btn-xs btn-circle text-error"
-                aria-label={`Delete ${kpi.title}`}
-                onClick={() => handleDelete(kpi.id)}
-              >
-                <Trash2 className="h-3.5 w-3.5" />
-              </button>
-            </div>
-            <div className="stat-title">{kpi.title}</div>
-            <div className="stat-value text-2xl">{format(result.value)}</div>
-            {result.subtitle && (
-              <div className="stat-desc">{result.subtitle}</div>
-            )}
-          </div>
-        ))}
       </div>
 
       {!hasTransactions && (
@@ -139,15 +152,6 @@ export default function SummaryCards({
           No transactions yet — add your first one and your summary will update
           live.
         </p>
-      )}
-
-      {modalOpen && (
-        <KpiModal
-          open={modalOpen}
-          kpi={editing}
-          onClose={closeModal}
-          onSaved={handleSaved}
-        />
       )}
     </section>
   );

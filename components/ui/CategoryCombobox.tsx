@@ -20,9 +20,16 @@ type Props = {
   name: string;
   defaultValue?: string;
   value?: string;
+  /** id of the visible label, so the combobox has a real accessible name. */
+  labelledBy?: string;
 };
 
-export default function CategoryCombobox({ name, defaultValue = "", value }: Props) {
+export default function CategoryCombobox({
+  name,
+  defaultValue = "",
+  value,
+  labelledBy,
+}: Props) {
   const [query, setQuery] = useState(defaultValue);
   const [isOpen, setIsOpen] = useState(false);
   const [highlightIndex, setHighlightIndex] = useState(-1);
@@ -190,6 +197,8 @@ export default function CategoryCombobox({ name, defaultValue = "", value }: Pro
           onKeyDown={handleKeyDown}
           autoComplete="off"
           role="combobox"
+          aria-autocomplete="list"
+          aria-labelledby={labelledBy}
           aria-expanded={isOpen}
           aria-controls={`${name}-listbox`}
           aria-activedescendant={
@@ -223,34 +232,31 @@ export default function CategoryCombobox({ name, defaultValue = "", value }: Pro
             </li>
           )}
           {allOptions.map((opt, i) => {
-            const isNew =
-              isCustom && i === allOptions.length - 1;
+            const isNew = isCustom && i === allOptions.length - 1;
+            // The option itself carries role="option": a <button> inside a
+            // listbox is announced as a button, and its own label replaces the
+            // option semantics the arrow keys rely on.
             return (
-              <li key={opt}>
-                <button
-                  type="button"
-                  id={`${name}-option-${i}`}
-                  role="option"
-                  aria-selected={selected === opt}
-                  className={`flex items-center gap-2 text-sm ${
-                    highlightIndex === i ? "bg-primary/10" : ""
-                  } ${selected === opt ? "font-semibold" : ""}`}
-                  onMouseDown={(e) => e.preventDefault()}
-                  onClick={() => handleSelect(opt)}
-                  onMouseEnter={() => setHighlightIndex(i)}
-                >
-                  {isNew ? (
-                    <Plus className="h-4 w-4 shrink-0" />
-                  ) : (
-                    getIcon(opt)
-                  )}
-                  <span>{opt}</span>
-                  {isNew && (
-                    <span className="badge badge-xs badge-primary ml-auto">
-                      New
-                    </span>
-                  )}
-                </button>
+              <li
+                key={opt}
+                id={`${name}-option-${i}`}
+                role="option"
+                aria-selected={selected === opt}
+                tabIndex={-1}
+                className={`flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm ${
+                  highlightIndex === i ? "bg-primary/10" : ""
+                } ${selected === opt ? "font-semibold" : ""}`}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => handleSelect(opt)}
+                onMouseEnter={() => setHighlightIndex(i)}
+              >
+                {isNew ? <Plus className="h-4 w-4 shrink-0" /> : getIcon(opt)}
+                <span>{opt}</span>
+                {isNew && (
+                  <span className="badge badge-xs badge-primary ml-auto">
+                    New
+                  </span>
+                )}
               </li>
             );
           })}

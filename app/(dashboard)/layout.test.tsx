@@ -10,6 +10,7 @@ const redirect = vi.fn((path: string) => {
 
 vi.mock("next/navigation", () => ({
   redirect: (...args: [string]) => redirect(...args),
+  usePathname: () => "/dashboard",
 }));
 
 vi.mock("@/lib/supabase/server", () => ({
@@ -26,8 +27,16 @@ vi.mock("@/components/DashboardSidebar", () => ({
     <aside data-testid="sidebar" data-admin={String(isAdmin)} />
   ),
 }));
+// The drawer is a client component with a portal-free drawer panel; the shell
+// test only cares that the layout mounts the bottom navigation inside it.
+vi.mock("@/components/ai/ChatDrawer", () => ({
+  default: ({ children }: { children: React.ReactNode }) => (
+    <div data-testid="chat-drawer">{children}</div>
+  ),
+}));
 
 import DashboardLayout from "@/app/(dashboard)/layout";
+import { render, screen } from "@testing-library/react";
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -51,7 +60,22 @@ describe("DashboardLayout", () => {
     const tree = await DashboardLayout({ children: <p>child</p> });
 
     expect(isAdminSession).toHaveBeenCalled();
-    expect(tree.props.children[1].props.children[0].props.isAdmin).toBe(true);
+    render(tree);
+    expect(screen.getByTestId("sidebar")).toHaveAttribute(
+      "data-admin",
+      "true"
+    );
+  });
+
+  it("puts a destination control in the shell for small screens", async () => {
+    getUser.mockResolvedValue({ id: "user-1" });
+
+    const tree = await DashboardLayout({ children: <p>child</p> });
+
+    render(tree);
+    expect(
+      screen.getByRole("navigation", { name: "Primary" })
+    ).toBeTruthy();
   });
 
   it("redirects an unauthenticated visitor to /login", async () => {

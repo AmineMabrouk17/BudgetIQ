@@ -5,9 +5,7 @@ import {
   PREVIEW_USER_ID,
   PREVIEW_USER_NAME,
 } from "@/lib/auth/preview-bypass";
-import { DEFAULT_KPIS } from "@/lib/kpi-defaults";
 import type { Profile } from "@/lib/profiles";
-import type { CustomKPI } from "@/types/kpi";
 import type { Transaction } from "@/types/transaction";
 
 /**
@@ -69,6 +67,24 @@ const DEMO_SEEDS: DemoSeed[] = [
   { id: "demo-txn-13", type: "expense", title: "Book: Deep Work", amount: 18.5, category: "Learning", scope: "personal", days: 1 },
   { id: "demo-txn-14", type: "expense", title: "Airport taxi", amount: 34.9, category: "Transport", scope: "business", days: 1 },
   { id: "demo-txn-15", type: "expense", title: "Preview demo purchase", amount: 41.15, category: "Food", scope: "personal", days: 0 },
+
+  // Older pay cycles so the dashboard has a real baseline to compare against:
+  // one salary and a matching spending window per previous cycle.
+  { id: "demo-txn-16", type: "income", title: "October salary", amount: 5000, category: "Salary", scope: "personal", days: 43 },
+  { id: "demo-txn-17", type: "expense", title: "October rent", amount: 1400, category: "Housing", scope: "personal", days: 42 },
+  { id: "demo-txn-18", type: "expense", title: "October groceries", amount: 420, category: "Food", scope: "personal", days: 38 },
+  { id: "demo-txn-19", type: "expense", title: "October transport", amount: 88, category: "Transport", scope: "personal", days: 34 },
+  { id: "demo-txn-20", type: "expense", title: "October utilities", amount: 76, category: "Utilities", scope: "personal", days: 32 },
+  { id: "demo-txn-21", type: "income", title: "September salary", amount: 4900, category: "Salary", scope: "personal", days: 73 },
+  { id: "demo-txn-22", type: "expense", title: "September rent", amount: 1400, category: "Housing", scope: "personal", days: 72 },
+  { id: "demo-txn-23", type: "expense", title: "September groceries", amount: 410, category: "Food", scope: "personal", days: 68 },
+  { id: "demo-txn-24", type: "expense", title: "September transport", amount: 85, category: "Transport", scope: "personal", days: 64 },
+  { id: "demo-txn-25", type: "expense", title: "September utilities", amount: 70, category: "Utilities", scope: "personal", days: 62 },
+  { id: "demo-txn-26", type: "income", title: "August salary", amount: 4800, category: "Salary", scope: "personal", days: 103 },
+  { id: "demo-txn-27", type: "expense", title: "August rent", amount: 1400, category: "Housing", scope: "personal", days: 102 },
+  { id: "demo-txn-28", type: "expense", title: "August groceries", amount: 430, category: "Food", scope: "personal", days: 98 },
+  { id: "demo-txn-29", type: "expense", title: "August transport", amount: 90, category: "Transport", scope: "personal", days: 94 },
+  { id: "demo-txn-30", type: "expense", title: "August utilities", amount: 68, category: "Utilities", scope: "personal", days: 92 },
 ];
 
 export const DEMO_TRANSACTIONS: Transaction[] = DEMO_SEEDS.map((seed) => ({
@@ -80,25 +96,6 @@ export const DEMO_TRANSACTIONS: Transaction[] = DEMO_SEEDS.map((seed) => ({
   category: seed.category,
   created_at: daysAgo(seed.days),
   scope: seed.scope,
-}));
-
-/**
- * Derived from the product's own default KPI definitions so the fixture cannot
- * drift from what a real first-run user sees — including a rename in either
- * direction between a PR's base and head.
- */
-export const DEMO_KPIS: CustomKPI[] = DEFAULT_KPIS.map((kpi, index) => ({
-  id: `demo-kpi-${index + 1}`,
-  user_id: DEMO_USER_ID,
-  title: kpi.title,
-  source_type: kpi.source_type,
-  category_filter: kpi.category_filter ?? null,
-  scope: kpi.scope ?? "all",
-  timeframe: kpi.timeframe ?? "this_month",
-  operation: kpi.operation,
-  operand: kpi.operand ?? 1,
-  sort_order: kpi.sort_order ?? index,
-  created_at: daysAgo(30),
 }));
 
 /**
@@ -116,12 +113,48 @@ export async function isPreviewDemoRequest(): Promise<boolean> {
   }
 }
 
+/**
+ * Transactions a signed preview session added during this server process.
+ *
+ * The fixture above is read-only, so a QA click on "Add" would otherwise try to
+ * insert into a Supabase project where the synthetic user does not exist and
+ * fail. Storing writes in process memory lets authenticated preview flows —
+ * capture-evidence and the voice-note e2e — exercise the real create path
+ * without a database. The store is only reachable through a signed preview
+ * request and never exists in production.
+ */
+const PREVIEW_WRITES_KEY = "__budgetiqPreviewTransactionWrites";
+
+function previewWriteStore(): Transaction[] {
+  const holder = globalThis as typeof globalThis & {
+    [PREVIEW_WRITES_KEY]?: Transaction[];
+  };
+  holder[PREVIEW_WRITES_KEY] ??= [];
+  return holder[PREVIEW_WRITES_KEY];
+}
+
+/** Adds a tile the preview dashboard should render after revalidation. */
+export function addPreviewDemoTransaction(transaction: Transaction): void {
+  previewWriteStore().unshift(transaction);
+}
+
+/** Removes one preview-session write, for tests and cleanup. */
+export function removePreviewDemoTransaction(id: string): void {
+  const store = previewWriteStore();
+  const index = store.findIndex((transaction) => transaction.id === id);
+  if (index !== -1) store.splice(index, 1);
+}
+
+function previewRows(): Transaction[] {
+  return [...previewWriteStore(), ...DEMO_TRANSACTIONS];
+}
+
 export async function previewDemoTransactions(
   scope: Transaction["scope"] | null = null
 ): Promise<Transaction[]> {
   const rows = scope
-    ? DEMO_TRANSACTIONS.filter((transaction) => transaction.scope === scope)
-    : DEMO_TRANSACTIONS;
+    ? previewRows().filter((transaction) => transaction.scope === scope)
+    : previewRows();
   return rows.map((row) => ({ ...row }));
 }
 
@@ -130,7 +163,7 @@ export async function previewDemoTransactionsBetween(
   endISO: string,
   limit = 500
 ): Promise<Transaction[]> {
-  const rows = DEMO_TRANSACTIONS.filter(
+  const rows = previewRows().filter(
     (transaction) =>
       transaction.created_at >= startISO && transaction.created_at < endISO
   );
