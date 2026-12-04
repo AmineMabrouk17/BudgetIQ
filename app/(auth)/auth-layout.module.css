@@ -106,14 +106,6 @@
   text-decoration: none;
 }
 
-.brand :global(.fill-ink) {
-  fill: #0c1116;
-}
-
-.brand :global(.fill-signal) {
-  fill: #2a34d6;
-}
-
 .back {
   display: inline-flex;
   min-height: 38px;

@@ -1,5 +1,20 @@
 @import "tailwindcss";
 
+/* Tailwind's default `dark:` variant only watches the OS preference. BudgetIQ
+   also stores an explicit choice in the `theme` cookie and applies it as
+   `data-theme` on <html>, so the variant has to honour both: the cookie wins,
+   and the system preference answers until it exists. */
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme="light"]), :root:not([data-theme="light"]) *) {
+      @slot;
+    }
+  }
+}
+
 @theme inline {
   --font-sans: var(--font-geist);
   --font-display: var(--font-archivo);
