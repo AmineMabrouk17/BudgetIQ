@@ -65,6 +65,10 @@ export default function ChatDrawer({
     const panel = drawerPanelRef.current;
     if (!panel) return;
 
+    // A bottom sheet overlays the page; keep the page behind it still.
+    const previousBodyOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
     // Focus chat input on drawer open
     const focusTimer = setTimeout(() => {
       inputRef.current?.focus();
@@ -107,6 +111,7 @@ export default function ChatDrawer({
     return () => {
       clearTimeout(focusTimer);
       window.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = previousBodyOverflow;
     };
   }, [isOpen]);
 
@@ -193,37 +198,29 @@ export default function ChatDrawer({
 
   return (
     <AssistantContext.Provider value={assistantController}>
-      <div className="drawer drawer-end">
-        <input
-          id="chat-drawer"
-          type="checkbox"
-          className="drawer-toggle"
-          checked={isOpen}
-          onChange={(e) => setIsOpen(e.target.checked)}
-        />
-        <div className="drawer-content">
-          {children}
-          {/* Below `lg` the assistant has a labelled destination in the bottom
-              navigation, so the floating button is gone there: it overlapped
-              the table's pagination row and hid what it opened. */}
+      {children}
+      {/* Below `lg` the assistant has a labelled destination in the bottom
+          navigation, so the floating button is gone there: it overlapped
+          the table's pagination row and hid what it opened. */}
+      <button
+        ref={openButtonRef}
+        type="button"
+        onClick={() => setIsOpen(true)}
+        className={`${styles.fab} btn btn-circle fixed bottom-6 right-6 z-40 hidden shadow-lg lg:inline-flex`}
+        aria-label="Open AI assistant"
+        aria-expanded={isOpen}
+        aria-controls={isOpen ? "chat-drawer-panel" : undefined}
+      >
+        <Bot />
+      </button>
+
+      {isOpen && (
+        <>
           <button
-            ref={openButtonRef}
             type="button"
-            onClick={() => setIsOpen(true)}
-            className={`${styles.fab} btn btn-circle fixed bottom-6 right-6 z-40 hidden shadow-lg lg:inline-flex`}
-            aria-label="Open AI assistant"
-            aria-expanded={isOpen}
-            aria-controls="chat-drawer-panel"
-          >
-            <Bot />
-          </button>
-        </div>
-          <div className="drawer-side z-50">
-          <label
-            htmlFor="chat-drawer"
             aria-label="Close AI assistant"
-            className="drawer-overlay !bg-black/40 backdrop-blur-sm"
             onClick={closeDrawer}
+            className="fixed inset-0 z-50 cursor-default bg-black/40 backdrop-blur-sm"
           />
           <div
             id="chat-drawer-panel"
@@ -331,8 +328,8 @@ export default function ChatDrawer({
               </button>
             </form>
           </div>
-        </div>
-      </div>
+        </>
+      )}
     </AssistantContext.Provider>
   );
 }
