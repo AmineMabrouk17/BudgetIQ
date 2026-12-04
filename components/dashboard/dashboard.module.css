@@ -1,0 +1,430 @@
+/* The signed-in shell: one pastel wash behind the existing app, with soft
+   cards, pill controls and a quieter sidebar. All colours use the app tokens,
+   so light and dark themes keep working. */
+.shell {
+  background:
+    radial-gradient(900px 420px at 4% -8%, rgb(174 199 238 / 0.2), transparent 64%),
+    radial-gradient(800px 420px at 100% 0%, rgb(184 241 221 / 0.16), transparent 64%),
+    var(--bi-canvas);
+}
+
+.page {
+  margin-inline: auto;
+  display: flex;
+  width: 100%;
+  max-width: 72rem;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.title {
+  color: var(--bi-ink);
+  font-family: var(--font-archivo), "Helvetica Neue", Arial, sans-serif;
+  font-size: clamp(1.6rem, 3vw, 2rem);
+  font-stretch: 88%;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.primary,
+.secondary {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0 1.1rem;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.primary {
+  border: 1px solid #161719;
+  background: #161719;
+  color: #fff;
+  box-shadow: 0 14px 26px -20px rgb(12 17 22 / 0.65);
+}
+
+.primary:hover {
+  border-color: var(--bi-signal);
+  background: var(--bi-signal);
+  transform: translateY(-1px);
+}
+
+.secondary {
+  border: 1px solid var(--bi-rule);
+  background: color-mix(in srgb, var(--bi-surface) 78%, transparent);
+  color: var(--bi-ink);
+}
+
+.secondary:hover {
+  border-color: var(--bi-rule-strong);
+  background: var(--bi-surface);
+}
+
+/* ---------------------------------------------------------------- *
+ * Sidebar
+ * ---------------------------------------------------------------- */
+.sidebar {
+  display: none;
+  width: 15rem;
+  flex: 0 0 auto;
+}
+
+.sidebarNav {
+  position: sticky;
+  top: 4rem;
+  display: flex;
+  max-height: calc(100vh - 4rem);
+  flex-direction: column;
+  gap: 0.25rem;
+  overflow-y: auto;
+  margin: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--bi-rule);
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--bi-surface) 74%, transparent);
+  box-shadow: 0 22px 48px -44px rgb(16 24 40 / 0.5);
+}
+
+.sidebarLabel {
+  padding: 0.25rem 0.75rem 0.5rem;
+  color: var(--bi-ink-mute);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.sidebarLink,
+.sidebarLinkActive {
+  display: flex;
+  min-height: 38px;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 0.75rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.sidebarLink {
+  color: var(--bi-ink-soft);
+}
+
+.sidebarLink:hover {
+  background: color-mix(in srgb, var(--bi-surface) 80%, transparent);
+  color: var(--bi-ink);
+}
+
+.sidebarLinkActive {
+  border-color: var(--bi-rule);
+  background: var(--bi-surface);
+  color: var(--bi-ink);
+  box-shadow: 0 8px 18px -14px rgb(16 24 40 / 0.45);
+}
+
+/* ---------------------------------------------------------------- *
+ * Shell-level card and tab overrides. Scoped under .shell so only the
+ * signed-in app changes.
+ * ---------------------------------------------------------------- */
+.shell :global(.card) {
+  border: 1px solid var(--bi-rule);
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--bi-surface) 84%, transparent);
+  box-shadow: 0 20px 46px -42px rgb(16 24 40 / 0.5);
+}
+
+.shell :global(.card-body) {
+  padding: 1.25rem;
+}
+
+.shell :global(article[aria-labelledby^="summary-"]) {
+  border: 1px solid var(--bi-rule);
+  border-radius: 20px;
+  background: linear-gradient(
+    150deg,
+    var(--bi-surface) 0%,
+    color-mix(in srgb, var(--bi-surface) 88%, #dbe7f6 12%) 100%
+  );
+  box-shadow: 0 18px 40px -40px rgb(16 24 40 / 0.45);
+}
+
+.shell :global(article[aria-labelledby^="summary-"] h3) {
+  color: var(--bi-ink-mute);
+  font-size: 0.625rem;
+  letter-spacing: 0.1em;
+}
+
+.shell :global(.btn) {
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.shell :global(.btn-primary) {
+  border-color: #161719;
+  background: #161719;
+  color: #fff;
+}
+
+.shell :global(.btn-primary:hover) {
+  border-color: var(--bi-signal);
+  background: var(--bi-signal);
+}
+
+.shell :global(.btn-outline) {
+  border-color: var(--bi-rule);
+  background: color-mix(in srgb, var(--bi-surface) 78%, transparent);
+  color: var(--bi-ink);
+}
+
+.shell :global(.btn-active) {
+  border-color: var(--bi-rule);
+  background: var(--bi-surface);
+  color: var(--bi-ink);
+}
+
+.shell :global(.join) {
+  gap: 0.2rem;
+  padding: 0.2rem;
+  border: 1px solid var(--bi-rule);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bi-surface-2) 55%, transparent);
+}
+
+.shell :global(.join .btn) {
+  border: 0;
+  min-height: 32px;
+}
+
+@media (min-width: 1024px) {
+  .sidebar {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .primary,
+  .secondary,
+  .sidebarLink,
+  .sidebarLinkActive {
+    transition: none;
+  }
+}
+
+.analytics {
+  width: 100%;
+  padding: 1.25rem;
+  border: 1px solid var(--bi-rule);
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--bi-surface) 84%, transparent);
+  box-shadow: 0 20px 46px -42px rgb(16 24 40 / 0.5);
+}
+.analyticsHead {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.tabs {
+  display: flex;
+  gap: 0.2rem;
+  padding: 0.2rem;
+  border: 1px solid var(--bi-rule);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bi-surface-2) 55%, transparent);
+}
+.tab,
+.tabActive {
+  min-height: 32px;
+  padding: 0 0.8rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--bi-ink-mute);
+  cursor: pointer;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.tab:hover {
+  color: var(--bi-ink);
+}
+.tabActive {
+  border-color: var(--bi-rule);
+  background: var(--bi-surface);
+  color: var(--bi-ink);
+}
+
+.analytics {
+  width: 100%;
+  padding: 1rem;
+  border: 1px solid var(--bi-rule);
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--bi-surface) 84%, transparent);
+  box-shadow: 0 20px 46px -42px rgb(16 24 40 / 0.5);
+}
+
+.analyticsHead {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.tabs {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border: 1px solid var(--bi-rule);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bi-surface-2) 55%, transparent);
+}
+
+.tab,
+.tabActive {
+  min-height: 34px;
+  padding: 0 0.85rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--bi-ink-mute);
+  cursor: pointer;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tab:hover {
+  color: var(--bi-ink);
+}
+
+.tabActive {
+  border-color: var(--bi-rule);
+  background: var(--bi-surface);
+  color: var(--bi-ink);
+  box-shadow: 0 4px 12px -8px rgb(16 24 40 / 0.4);
+}
+
+/* Summary cards: explicit classes used by SummaryCards.tsx. */
+.summaryGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.summaryCard {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--bi-rule);
+  border-radius: 20px;
+  background: linear-gradient(
+    150deg,
+    var(--bi-surface) 0%,
+    color-mix(in srgb, var(--bi-surface) 88%, #dbe7f6 12%) 100%
+  );
+  box-shadow: 0 18px 40px -40px rgb(16 24 40 / 0.45);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.summaryCard:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 24px 48px -38px rgb(16 24 40 / 0.5);
+}
+
+.summaryLabel {
+  color: var(--bi-ink-mute);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.summaryPeriod {
+  margin-top: 0.25rem;
+  color: var(--bi-ink-mute);
+  font-size: 0.6875rem;
+  line-height: 1.35;
+}
+
+.summaryIcon {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--bi-signal) 9%, transparent);
+}
+
+.summaryValue {
+  color: var(--bi-ink);
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.summaryContext,
+.summaryNote {
+  color: var(--bi-ink-mute);
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+.summaryNote {
+  font-size: 0.6875rem;
+}
+
+@media (min-width: 768px) {
+  .summaryGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1280px) {
+  .summaryGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Aliases used by the dashboard layout/page/actions. */
+.main { min-width: 0; flex: 1; padding-bottom: 6rem; outline: none; }
+.topbar :global(header.navbar) { border-bottom-color: var(--bi-rule); background: color-mix(in srgb, var(--bi-surface) 82%, transparent); }
+.head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.actionPrimary, .actionSecondary { display: inline-flex; min-height: 42px; align-items: center; justify-content: center; gap: 0.5rem; padding: 0 1.1rem; border-radius: 999px; font-size: 0.8125rem; font-weight: 600; }
+.actionPrimary { border: 1px solid #161719; background: #161719; color: #fff; }
+.actionSecondary { border: 1px solid var(--bi-rule); background: color-mix(in srgb, var(--bi-surface) 78%, transparent); color: var(--bi-ink); }

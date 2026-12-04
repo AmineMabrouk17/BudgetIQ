@@ -15,11 +15,11 @@ exports[`SummaryCards > matches the summary snapshot 1`] = `
       </h2>
     </div>
     <div
-      class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4"
+      class="_summaryGrid_414f49"
     >
       <article
         aria-labelledby="summary-netBalance-title"
-        class="flex h-full flex-col gap-4 rounded-box border border-base-content/10 bg-base-100 p-4 shadow-sm lg:p-5"
+        class="_summaryCard_414f49"
       >
         <div
           class="flex items-start justify-between gap-3"
@@ -28,20 +28,20 @@ exports[`SummaryCards > matches the summary snapshot 1`] = `
             class="min-w-0"
           >
             <h3
-              class="text-[11px] font-semibold uppercase tracking-[0.08em] text-base-content/70"
+              class="_summaryLabel_414f49"
               id="summary-netBalance-title"
             >
               Net Balance
             </h3>
             <p
-              class="mt-1 text-[11px] leading-snug text-base-content/60"
+              class="_summaryPeriod_414f49"
             >
               all time
             </p>
           </div>
           <span
             aria-hidden="true"
-            class="grid size-8 shrink-0 place-items-center rounded-lg bg-base-content/5 text-primary"
+            class="_summaryIcon_414f49 text-primary"
           >
             <svg
               aria-hidden="true"
@@ -66,7 +66,7 @@ exports[`SummaryCards > matches the summary snapshot 1`] = `
           </span>
         </div>
         <p
-          class="ledger-num break-words text-2xl font-bold leading-tight text-base-content"
+          class="ledger-num _summaryValue_414f49"
         >
           $15,000.00
         </p>
@@ -74,7 +74,7 @@ exports[`SummaryCards > matches the summary snapshot 1`] = `
           class="mt-auto space-y-2"
         >
           <p
-            class="text-xs leading-snug text-base-content/60"
+            class="_summaryContext_414f49"
             title="Income + Assets − Expenses, since your first entry"
           >
             Income + Assets − Expenses, since your first entry
@@ -83,7 +83,7 @@ exports[`SummaryCards > matches the summary snapshot 1`] = `
       </article>
       <article
         aria-labelledby="summary-income-title"
-        class="flex h-full flex-col gap-4 rounded-box border border-base-content/10 bg-base-100 p-4 shadow-sm lg:p-5"
+        class="_summaryCard_414f49"
       >
         <div
           class="flex items-start justify-between gap-3"
@@ -92,20 +92,20 @@ exports[`SummaryCards > matches the summary snapshot 1`] = `
             class="min-w-0"
           >
             <h3
-              class="text-[11px] font-semibold uppercase tracking-[0.08em] text-base-content/70"
+              class="_summaryLabel_414f49"
               id="summary-income-title"
             >
               Income
             </h3>
             <p
-              class="mt-1 text-[11px] leading-snug text-base-content/60"
+              class="_summaryPeriod_414f49"
             >
               pay cycle since 19 Nov
             </p>
           </div>
           <span
             aria-hidden="true"
-            class="grid size-8 shrink-0 place-items-center rounded-lg bg-base-content/5 text-success"
+            class="_summaryIcon_414f49 text-success"
           >
             <svg
               aria-hidden="true"
@@ -130,7 +130,7 @@ exports[`SummaryCards > matches the summary snapshot 1`] = `
           </span>
         </div>
         <p
-          class="ledger-num break-words text-2xl font-bold leading-tight text-base-content"
+          class="ledger-num _summaryValue_414f49"
         >
           $5,000.00
         </p>
@@ -190,7 +190,7 @@ exports[`SummaryCards > matches the summary snapshot 1`] = `
             </span>
           </div>
           <p
-            class="text-xs leading-snug text-base-content/60"
+            class="_summaryContext_414f49"
             title="vs median of last 3 cycles, day 1–13"
           >
             vs median of last 3 cycles, day 1–13
@@ -199,7 +199,7 @@ exports[`SummaryCards > matches the summary snapshot 1`] = `
       </article>
       <article
         aria-labelledby="summary-spending-title"
-        class="flex h-full flex-col gap-4 rounded-box border border-base-content/10 bg-base-100 p-4 shadow-sm lg:p-5"
+        class="_summaryCard_414f49"
       >
         <div
           class="flex items-start justify-between gap-3"
@@ -208,20 +208,20 @@ exports[`SummaryCards > matches the summary snapshot 1`] = `
             class="min-w-0"
           >
             <h3
-              class="text-[11px] font-semibold uppercase tracking-[0.08em] text-base-content/70"
+              class="_summaryLabel_414f49"
               id="summary-spending-title"
             >
               Spending
             </h3>
             <p
-              class="mt-1 text-[11px] leading-snug text-base-content/60"
+              class="_summaryPeriod_414f49"
             >
               pay cycle since 19 Nov
             </p>
           </div>
           <span
             aria-hidden="true"
-            class="grid size-8 shrink-0 place-items-center rounded-lg bg-base-content/5 text-error"
+            class="_summaryIcon_414f49 text-error"
           >
             <svg
               aria-hidden="true"
@@ -246,7 +246,7 @@ exports[`SummaryCards > matches the summary snapshot 1`] = `
           </span>
         </div>
         <p
-          class="ledger-num break-words text-2xl font-bold leading-tight text-base-content"
+          class="ledger-num _summaryValue_414f49"
         >
           $2,000.00
         </p>
@@ -306,7 +306,7 @@ exports[`SummaryCards > matches the summary snapshot 1`] = `
             </span>
           </div>
           <p
-            class="text-xs leading-snug text-base-content/60"
+            class="_summaryContext_414f49"
             title="vs median of last 3 cycles, day 1–13"
           >
             vs median of last 3 cycles, day 1–13
@@ -315,7 +315,7 @@ exports[`SummaryCards > matches the summary snapshot 1`] = `
       </article>
       <article
         aria-labelledby="summary-savingsRate-title"
-        class="flex h-full flex-col gap-4 rounded-box border border-base-content/10 bg-base-100 p-4 shadow-sm lg:p-5"
+        class="_summaryCard_414f49"
       >
         <div
           class="flex items-start justify-between gap-3"
@@ -324,20 +324,20 @@ exports[`SummaryCards > matches the summary snapshot 1`] = `
             class="min-w-0"
           >
             <h3
-              class="text-[11px] font-semibold uppercase tracking-[0.08em] text-base-content/70"
+              class="_summaryLabel_414f49"
               id="summary-savingsRate-title"
             >
               Savings Rate
             </h3>
             <p
-              class="mt-1 text-[11px] leading-snug text-base-content/60"
+              class="_summaryPeriod_414f49"
             >
               pay cycle since 19 Nov
             </p>
           </div>
           <span
             aria-hidden="true"
-            class="grid size-8 shrink-0 place-items-center rounded-lg bg-base-content/5 text-info"
+            class="_summaryIcon_414f49 text-info"
           >
             <svg
               aria-hidden="true"
@@ -365,7 +365,7 @@ exports[`SummaryCards > matches the summary snapshot 1`] = `
           </span>
         </div>
         <p
-          class="ledger-num break-words text-2xl font-bold leading-tight text-base-content"
+          class="ledger-num _summaryValue_414f49"
         >
           60%
         </p>
@@ -419,7 +419,7 @@ exports[`SummaryCards > matches the summary snapshot 1`] = `
             </span>
           </div>
           <p
-            class="text-xs leading-snug text-base-content/60"
+            class="_summaryContext_414f49"
             title="vs median of last 3 cycles, day 1–13"
           >
             vs median of last 3 cycles, day 1–13

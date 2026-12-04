@@ -9,6 +9,7 @@ import CashFlowChart from "@/components/dashboard/CashFlowChart";
 import SpendingTrajectoryChart from "@/components/dashboard/SpendingTrajectoryChart";
 import CategoryChart from "@/components/dashboard/CategoryChart";
 import { seriesColor } from "@/lib/chart-series";
+import styles from "@/components/dashboard/dashboard.module.css";
 
 type TabKey = "cashflow" | "trajectory" | "categories";
 type CategoryView = "donut" | "ranked";
@@ -54,16 +55,14 @@ export default function AnalyticsContainer({
   );
 
   return (
-    <div className="card w-full bg-base-100 shadow">
-      <div className="card-body gap-4">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="join">
+    <div className={styles.analytics}>
+      <div className="flex flex-col gap-4">
+        <div className={`${styles.analyticsHead} sm:flex-row sm:items-center sm:justify-between`}>
+          <div className={styles.tabs}>
             {TABS.map((tab) => (
               <button
                 key={tab.key}
-                className={`btn btn-sm join-item ${
-                  activeTab === tab.key ? "btn-active" : ""
-                }`}
+                className={activeTab === tab.key ? styles.tabActive : styles.tab}
                 onClick={() => setActiveTab(tab.key)}
                 aria-pressed={activeTab === tab.key}
               >
@@ -73,20 +72,16 @@ export default function AnalyticsContainer({
           </div>
 
           {activeTab === "categories" && categories.length > 0 && (
-            <div className="join">
+            <div className={styles.tabs}>
               <button
-                className={`btn btn-xs join-item ${
-                  categoryView === "donut" ? "btn-active" : ""
-                }`}
+                className={categoryView === "donut" ? styles.tabActive : styles.tab}
                 onClick={() => setCategoryView("donut")}
                 aria-pressed={categoryView === "donut"}
               >
                 Donut
               </button>
               <button
-                className={`btn btn-xs join-item ${
-                  categoryView === "ranked" ? "btn-active" : ""
-                }`}
+                className={categoryView === "ranked" ? styles.tabActive : styles.tab}
                 onClick={() => setCategoryView("ranked")}
                 aria-pressed={categoryView === "ranked"}
               >
@@ -132,7 +127,7 @@ function RankedCategoryList({
 }) {
   if (categories.length === 0) {
     return (
-      <div className="card w-full bg-base-100 shadow">
+      <div className={styles.analytics}>
         <div className="card-body items-center text-center">
           <h2 className="card-title">Spending by Category</h2>
           <p className="text-sm text-base-content/60">
@@ -144,7 +139,7 @@ function RankedCategoryList({
   }
 
   return (
-    <div className="card w-full bg-base-100 shadow">
+    <div className={styles.analytics}>
       <div className="card-body">
         <h2 className="card-title">Spending by Category</h2>
         <ul className="flex flex-col gap-2">

@@ -5,6 +5,7 @@ import Navbar from "@/components/Navbar";
 import DashboardSidebar from "@/components/DashboardSidebar";
 import MobileNav from "@/components/dashboard/MobileNav";
 import ChatDrawer from "@/components/ai/ChatDrawer";
+import styles from "@/components/dashboard/dashboard.module.css";
 
 export default async function DashboardLayout({
   children,
@@ -26,17 +27,19 @@ export default async function DashboardLayout({
       >
         Skip to content
       </a>
-      <Navbar />
+      <div className={styles.topbar}>
+        <Navbar />
+      </div>
       {/* The drawer wraps the shell, not just the dashboard page, so the
           assistant is reachable from every signed-in screen — including the
           Salary Planner, which the small-screen navigation lists beside it. */}
       <ChatDrawer>
-        <div className="flex min-h-screen bg-base-200">
+        <div className={`${styles.shell} flex min-h-screen`}>
           <DashboardSidebar isAdmin={isAdmin} />
           <main
             id="main"
             tabIndex={-1}
-            className="min-w-0 flex-1 pb-24 outline-none lg:pb-0"
+            className={`${styles.main} min-w-0 flex-1 outline-none`}
           >
             {children}
           </main>
