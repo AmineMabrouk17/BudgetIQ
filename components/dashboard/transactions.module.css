@@ -1,0 +1,78 @@
+/* The transaction ledger keeps its dense table, wrapped in the same soft card
+   language as the dashboard. Theme tokens keep light/dark correct. */
+.container {
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--bi-rule);
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--bi-surface) 88%, transparent);
+  box-shadow: 0 20px 46px -42px rgb(16 24 40 / 0.5);
+}
+.toolbar {
+  border-bottom: 1px solid var(--bi-rule);
+  padding: 1.25rem;
+}
+.search {
+  width: 100%;
+  min-height: 38px;
+  padding: 0 2rem 0 2rem;
+  border: 1px solid var(--bi-rule);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bi-surface-2) 45%, transparent);
+  color: var(--bi-ink);
+  font-size: 0.75rem;
+  outline: none;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.search::placeholder {
+  color: var(--bi-ink-mute);
+}
+.search:focus {
+  border-color: var(--bi-signal);
+  background: var(--bi-surface);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--bi-signal) 14%, transparent);
+}
+.sizePills {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.2rem;
+  border: 1px solid var(--bi-rule);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bi-surface-2) 45%, transparent);
+}
+.sizePill,
+.sizePillActive {
+  min-height: 28px;
+  padding: 0 0.65rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--bi-ink-mute);
+  cursor: pointer;
+  font-size: 0.6875rem;
+  font-weight: 600;
+}
+.sizePill:hover {
+  color: var(--bi-ink);
+}
+.sizePillActive {
+  border-color: var(--bi-rule);
+  background: var(--bi-surface);
+  color: var(--bi-ink);
+}
+.row {
+  transition: background-color 0.15s ease;
+}
+.row:hover {
+  background: color-mix(in srgb, var(--bi-surface-2) 45%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .row,
+  .search {
+    transition: none;
+  }
+}
