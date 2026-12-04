@@ -1,0 +1,590 @@
+/* ---------------------------------------------------------------- *
+ * Why BudgetIQ: a pastel stage that argues by demonstration. The copy
+ * sits left, the assistant floats right on a white glass card, and the
+ * three claims below are rounded cards rather than sharp grid cells.
+ * ---------------------------------------------------------------- */
+.section {
+  padding: clamp(34px, 5vw, 68px) 12px clamp(44px, 6vw, 84px);
+  border-bottom: 1px solid var(--bi-rule);
+  background: var(--bi-canvas);
+}
+
+.wrap {
+  margin-inline: auto;
+  max-width: 1400px;
+}
+
+.stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(26px, 4.5vw, 60px);
+  border: 1px solid rgb(255 255 255 / 0.8);
+  border-radius: 30px;
+  background:
+    radial-gradient(820px 420px at 4% -12%, rgb(174 199 238 / 0.72), transparent 64%),
+    radial-gradient(720px 400px at 96% -8%, rgb(184 241 221 / 0.66), transparent 64%),
+    radial-gradient(760px 520px at 92% 110%, rgb(216 206 246 / 0.58), transparent 68%),
+    linear-gradient(176deg, #eef4fa 0%, #f1f6f2 52%, #f7f2fb 100%);
+  box-shadow:
+    0 1px 2px rgb(16 24 40 / 0.05),
+    0 24px 60px -48px rgb(16 24 40 / 0.55);
+}
+
+.stage::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: radial-gradient(60% 50% at 50% 0%, rgb(255 255 255 / 0.5), transparent 70%);
+  content: "";
+  pointer-events: none;
+}
+
+.star {
+  position: absolute;
+  z-index: 0;
+  display: block;
+  pointer-events: none;
+}
+
+.star svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.starA {
+  top: 9%;
+  left: 4%;
+  width: 26px;
+  height: 26px;
+  opacity: 0.6;
+}
+
+.starB {
+  right: 4.5%;
+  bottom: 12%;
+  width: 18px;
+  height: 18px;
+  opacity: 0.4;
+}
+
+.layout {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  align-items: center;
+  gap: clamp(34px, 5vw, 72px);
+}
+
+.copy {
+  min-width: 0;
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #5f6974;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.eyebrowRule {
+  width: 24px;
+  height: 1px;
+  background: rgb(12 17 22 / 0.28);
+}
+
+.title {
+  max-width: 14ch;
+  margin-top: 18px;
+  color: #0c1116;
+  font-family: var(--font-archivo), "Helvetica Neue", Arial, sans-serif;
+  font-size: clamp(2.5rem, 4.7vw, 4.35rem);
+  font-stretch: 84%;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 0.93;
+  text-wrap: balance;
+}
+
+.lede {
+  max-width: 44ch;
+  margin-top: 20px;
+  color: #3d4650;
+  font-size: 15.5px;
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+
+.note {
+  max-width: 42ch;
+  margin-top: 26px;
+  padding-top: 18px;
+  border-top: 1px solid rgb(12 17 22 / 0.12);
+  color: #5f6974;
+  font-size: 13px;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.source {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: #0c1116;
+  color: #f5f7f9;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  box-shadow: 0 16px 30px -22px rgb(12 17 22 / 0.7);
+  transition:
+    background-color 0.25s ease,
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.source:hover {
+  transform: translateY(-1px);
+  background: #1b2530;
+  box-shadow: 0 20px 34px -22px rgb(12 17 22 / 0.7);
+}
+
+.source:focus-visible {
+  outline: 2px solid #2a34d6;
+  outline-offset: 3px;
+}
+
+/* ---------------------------------------------------------------- *
+ * Assistant demo
+ * ---------------------------------------------------------------- */
+.demoCol {
+  min-width: 0;
+}
+
+.demo {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 0.92);
+  border-radius: 26px;
+  background: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 0.9) 0%,
+    rgb(255 255 255 / 0.76) 100%
+  );
+  box-shadow:
+    0 1px 2px rgb(16 24 40 / 0.04),
+    0 34px 70px -44px rgb(16 24 40 / 0.6);
+  backdrop-filter: blur(14px);
+}
+
+.demoHeader {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 15px 20px;
+  border-bottom: 1px solid rgb(12 17 22 / 0.08);
+  background: rgb(255 255 255 / 0.5);
+}
+
+.assistantMark {
+  display: inline-grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 0.9);
+  border-radius: 12px;
+  background: linear-gradient(140deg, #e2ecf8 0%, #e3f1e8 58%, #ece7fa 100%);
+  color: #2f4f8f;
+  box-shadow: 0 10px 20px -18px rgb(16 24 40 / 0.7);
+}
+
+.demoTitle {
+  color: #0c1116;
+  font-family: var(--font-archivo), "Helvetica Neue", Arial, sans-serif;
+  font-size: 1.02rem;
+  font-stretch: 90%;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  color: #5f6974;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+}
+
+.statusDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #1d6b4a;
+  box-shadow: 0 0 0 3px rgb(29 107 74 / 0.14);
+}
+
+.thread {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+}
+
+.userBubble {
+  max-width: 84%;
+  margin: 0 0 0 auto;
+  padding: 11px 15px;
+  border-radius: 18px 18px 6px 18px;
+  background: #0c1116;
+  color: #f4f6f8;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  box-shadow: 0 14px 26px -22px rgb(12 17 22 / 0.75);
+}
+
+.assistantTurn {
+  display: flex;
+  max-width: 100%;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 11px;
+}
+
+.reply {
+  max-width: 94%;
+  margin: 0;
+  color: #303a45;
+  font-family: var(--font-voice), Georgia, "Times New Roman", serif;
+  font-size: 16.5px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.txCard {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid rgb(255 255 255 / 0.95);
+  border-radius: 18px;
+  background: linear-gradient(155deg, rgb(228 236 249 / 0.8), rgb(227 241 232 / 0.78));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.8),
+    0 18px 34px -30px rgb(16 24 40 / 0.6);
+}
+
+.txTop {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.txLabel {
+  color: #33463f;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.txAmount {
+  color: #0c1116;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.logButton {
+  display: inline-flex;
+  width: 100%;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 13px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: #0c1116;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition:
+    background-color 0.25s ease,
+    transform 0.25s ease;
+}
+
+.logButton:hover {
+  transform: translateY(-1px);
+  background: #1b2530;
+}
+
+.logButton:active {
+  transform: none;
+}
+
+.logButton:focus-visible {
+  outline: 2px solid #2a34d6;
+  outline-offset: 2px;
+}
+
+.logButton:disabled {
+  cursor: default;
+}
+
+.logButtonLogged,
+.logButtonLogged:hover {
+  transform: none;
+  background: #1d6b4a;
+  color: #ffffff;
+}
+
+.confirmation {
+  margin: 0;
+}
+
+.confirmationText {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid rgb(29 107 74 / 0.18);
+  border-radius: 16px;
+  background: #e6f4ec;
+  color: #14563c;
+  font-size: 13px;
+  line-height: 1.5;
+  animation: proofConfirmIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.checkMark {
+  display: inline-grid;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 999px;
+  background: #1d6b4a;
+  color: #ffffff;
+}
+
+@keyframes proofConfirmIn {
+  from {
+    opacity: 0;
+    transform: translateY(7px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ---------------------------------------------------------------- *
+ * The three claims
+ * ---------------------------------------------------------------- */
+.proofs {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: clamp(30px, 4vw, 46px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.proof {
+  min-width: 0;
+}
+
+.proofCard {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 22px;
+  border: 1px solid rgb(255 255 255 / 0.9);
+  border-radius: 20px;
+  background: rgb(255 255 255 / 0.62);
+  box-shadow: 0 24px 50px -42px rgb(16 24 40 / 0.5);
+  transition:
+    transform 0.25s ease,
+    background-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.proofCard:hover {
+  transform: translateY(-3px);
+  background: rgb(255 255 255 / 0.78);
+  box-shadow: 0 30px 58px -42px rgb(16 24 40 / 0.55);
+}
+
+.proofNum {
+  display: inline-grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 0.85);
+  border-radius: 12px;
+  font-family: var(--font-archivo), "Helvetica Neue", Arial, sans-serif;
+  font-size: 12px;
+  font-stretch: 88%;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  box-shadow: 0 10px 22px -20px rgb(16 24 40 / 0.6);
+}
+
+.proofTitle {
+  margin-top: 16px;
+  color: #0c1116;
+  font-family: var(--font-archivo), "Helvetica Neue", Arial, sans-serif;
+  font-size: clamp(1.15rem, 1.6vw, 1.35rem);
+  font-stretch: 90%;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.proofBody {
+  max-width: 34ch;
+  margin-top: 8px;
+  color: #3d4650;
+  font-size: 13.5px;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+/* ---------------------------------------------------------------- *
+ * Responsive
+ * ---------------------------------------------------------------- */
+@media (max-width: 960px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 34px;
+  }
+
+  .title {
+    max-width: 18ch;
+  }
+
+  .proofs {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  .proofCard:hover {
+    transform: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .section {
+    padding: 26px 10px 40px;
+  }
+
+  .stage {
+    padding: 24px 16px 20px;
+    border-radius: 22px;
+  }
+
+  .title {
+    margin-top: 14px;
+    font-size: 2.15rem;
+  }
+
+  .lede {
+    margin-top: 16px;
+    font-size: 14.5px;
+  }
+
+  .note {
+    margin-top: 22px;
+    font-size: 12.5px;
+  }
+
+  .source {
+    width: 100%;
+    justify-content: center;
+    margin-top: 16px;
+  }
+
+  .demo {
+    border-radius: 22px;
+  }
+
+  .demoHeader {
+    padding: 14px 16px;
+  }
+
+  .thread {
+    padding: 16px;
+  }
+
+  .userBubble {
+    max-width: 88%;
+  }
+
+  .reply {
+    font-size: 16px;
+  }
+
+  .starA {
+    top: 2.5%;
+    left: 3%;
+    width: 20px;
+    height: 20px;
+  }
+
+  .starB {
+    display: none;
+  }
+
+  .proofs {
+    margin-top: 26px;
+    gap: 12px;
+  }
+
+  .proofCard {
+    padding: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .source,
+  .logButton,
+  .proofCard {
+    transition: none;
+  }
+
+  .source:hover,
+  .logButton:hover,
+  .logButton:active,
+  .proofCard:hover {
+    transform: none;
+  }
+
+  .confirmationText {
+    animation: none;
+  }
+}
