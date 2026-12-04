@@ -1,4 +1,5 @@
 import BrandMark from "@/components/landing/BrandMark";
+import styles from "./CtaFooter.module.css";
 
 const productLinks = [
   { href: "#features", label: "Features" },
@@ -7,42 +8,44 @@ const productLinks = [
   { href: "#faq", label: "FAQ" },
 ];
 
+const repositoryUrl = "https://github.com/AmineMabrouk17/BudgetIQ";
+
 export default function LandingFooter() {
   return (
-    <footer className="border-t border-rule bg-canvas">
-      <div className="mx-auto max-w-6xl px-6 py-14 lg:px-10">
-        <div className="flex flex-col gap-10 md:flex-row md:items-start md:justify-between">
-          <div>
-            <div className="text-ink">
-              <BrandMark />
+    <footer className={styles.footer}>
+      <div className="mx-auto max-w-[1400px] px-3 sm:px-4">
+        <div className={styles.footerCard}>
+          <div className={styles.footerGrid}>
+            <div className={styles.footerBrand}>
+              <div className={styles.footerMark}>
+                <BrandMark />
+              </div>
+              <p className={styles.footerNote}>
+                BudgetIQ · Open source under MIT
+              </p>
             </div>
-            <p className="mt-4 max-w-[34ch] text-[13px] leading-[1.6] text-ink-mute">
-              BudgetIQ · Open source under MIT
-            </p>
-          </div>
 
-          <nav aria-label="Footer">
-            <ul className="grid grid-cols-2 gap-x-12 gap-y-2.5 sm:flex sm:gap-x-7">
-              {productLinks.map(({ href, label }) => (
-                <li key={href}>
+            <nav aria-label="Footer" className={styles.footerNav}>
+              <p className={styles.footerNavLabel}>Product</p>
+              <ul className={styles.footerLinks}>
+                {productLinks.map(({ href, label }) => (
+                  <li key={href}>
+                    <a href={href} className={styles.footerLink}>
+                      {label}
+                    </a>
+                  </li>
+                ))}
+                <li>
                   <a
-                    href={href}
-                    className="inline-flex min-h-6 items-center py-1 text-[13px] text-ink-soft transition-colors hover:text-ink"
+                    href={repositoryUrl}
+                    className={`${styles.footerLink} ${styles.footerGithub}`}
                   >
-                    {label}
+                    GitHub
                   </a>
                 </li>
-              ))}
-              <li>
-                <a
-                  href="https://github.com/AmineMabrouk17/BudgetIQ"
-                  className="inline-flex min-h-6 items-center py-1 text-[13px] text-ink-soft transition-colors hover:text-ink"
-                >
-                  GitHub
-                </a>
-              </li>
-            </ul>
-          </nav>
+              </ul>
+            </nav>
+          </div>
         </div>
       </div>
     </footer>
