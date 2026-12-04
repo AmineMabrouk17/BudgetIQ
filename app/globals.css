@@ -1591,3 +1591,149 @@
     transition: none;
   }
 }
+
+/* ---------------------------------------------------------------- *
+ * Live ledger: a glass pill that floats under the hero stage. The
+ * entries are rounded chips with pastel money pills; the stage stays
+ * a light poster in both themes, like the hero it answers.
+ * ---------------------------------------------------------------- */
+.tk-section {
+  position: relative;
+}
+.tk-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 64px;
+  overflow: hidden;
+  padding: 10px 14px;
+  border: 1px solid rgb(255 255 255 / 0.86);
+  border-radius: 20px;
+  background:
+    radial-gradient(460px 150px at 6% 0%, rgb(178 206 244 / 0.5), transparent 72%),
+    radial-gradient(460px 160px at 96% 100%, rgb(198 236 219 / 0.55), transparent 74%),
+    linear-gradient(92deg, #f0f4fa, #f1f7f3 52%, #f5f0fa);
+  box-shadow:
+    0 1px 2px rgb(16 24 40 / 0.05),
+    0 20px 44px -36px rgb(16 24 40 / 0.45);
+}
+.tk-label {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 13px;
+  border: 1px solid rgb(255 255 255 / 0.92);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.74);
+  box-shadow: 0 8px 18px -16px rgb(16 24 40 / 0.55);
+  color: #3d4650;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.tk-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #1f9c6b;
+  box-shadow: 0 0 0 3px rgb(31 156 107 / 0.16);
+  animation: tk-pulse 2.4s ease-in-out infinite;
+}
+@keyframes tk-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+.tk-track {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  padding-block: 2px;
+  mask-image: linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 18px), transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 18px), transparent);
+}
+.tk-entry {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 38px;
+  padding: 4px 4px 4px 12px;
+  border: 1px solid rgb(255 255 255 / 0.92);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.66);
+  box-shadow: 0 8px 18px -16px rgb(16 24 40 / 0.5);
+}
+.tk-cat {
+  color: #5f6974;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.tk-amt {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.tk-amt.is-in {
+  background: #dff2e7;
+  color: #08734e;
+}
+.tk-amt.is-out {
+  background: #f9e3de;
+  color: #a8331f;
+}
+.tk-amt.is-neutral {
+  background: #e9e6fb;
+  color: #43318c;
+}
+@media (max-width: 640px) {
+  .tk-stage {
+    gap: 7px;
+    min-height: 58px;
+    padding: 8px 10px;
+    border-radius: 16px;
+  }
+  .tk-label {
+    height: 32px;
+    padding: 0 10px;
+    font-size: 9px;
+  }
+  .tk-entry {
+    height: 34px;
+    padding-left: 10px;
+  }
+  .tk-cat {
+    font-size: 8.5px;
+  }
+  .tk-amt {
+    height: 25px;
+    padding: 0 8px;
+    font-size: 10.5px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tk-live-dot {
+    animation: none;
+  }
+  .bi-marquee {
+    animation: none;
+  }
+}
