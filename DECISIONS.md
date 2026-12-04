@@ -194,3 +194,88 @@ because it trades dead space for a button that duplicates the bar.
 **Why:** `.stat` sets `white-space: nowrap` on its title/value/description rows, draws a dashed inline-end border, and places `.stat-figure` in a separate grid column. That clipped the comparison text, produced the odd right border, and made the piggy-bank icon look detached. Splitting the comparison into a chip plus a context line also makes spending-up read as bad without changing `computeSummary`.
 
 **Alternative considered:** Overriding `.stat` with utility classes. Rejected because the nowrap and dashed-border rules live in DaisyUI component CSS and would need brittle, breakpoint-specific overrides.
+
+## 2026-12-03 — The landing hero becomes a pastel product stage
+
+**Decision:** The landing hero now uses a rounded pastel stage, a condensed
+three-line statement, one dark call to action, a floating phone with two sample
+account cards, and a six-claim proof row (open source, RLS private, Gemini AI,
+free forever, no ads, self-hosted) instead of award badges.
+
+**Why:** The previous statement card read as a document. Putting the product in
+the same frame as the promise makes the AI assistant legible at a glance, and
+the proof row gives the open-source/privacy story a place without inventing
+awards BudgetIQ has not won. All figures come from `ledgerSamples` and the
+visible card is labelled sample data.
+
+**Alternative considered:** Keeping the dark statement card and only restyling
+its type — rejected because the product image is the reason the reference
+pattern works.
+
+## 2026-12-03 — Redesign direction: meadow-toned, motion-led, cloned from grassfeld.com
+
+**Decision:** The next BudgetIQ design pass replaces the separate per-section
+improvement tasks with one redesign of the live app, using `grassfeld.com` as
+the visual and motion reference and the `reanimate` skill to clone its
+animation frame by frame. Scope covers the Dashboard, Salary Planner, Admin and
+the transaction-editing UI.
+
+**Why:** The four old todos were open-ended "keep improving this page" items with
+no shared target, so each section would drift in a different direction and the
+sections would stop reading as one product. A single reference plus a
+frame-matched motion pass gives one benchmark to judge every page against, and
+the transaction-editing gap is UI work that lands naturally inside that pass.
+
+**Alternative considered:** Keeping the per-section todos and applying the
+reference only cosmetically — rejected because it leaves the pages inconsistent
+and gives no measurable "done" state.
+
+## 2026-12-03 — Redesign from grassfeld.com, cloned with reanimate
+
+**Decision:** Replace the planned per-section improvements (dashboard, salary
+planner, admin, transaction editing) with one redesign pass: clone the motion
+and layout language of <https://www.grassfeld.com/> onto BudgetIQ using the
+`reanimate` skill, keeping the live app at <https://budgetiq-two.vercel.app/> as
+the baseline for content and flows.
+
+**Why:** The user chose grassfeld.com as the design reference and asked for the
+reanimate workflow, so the remaining work is a design replacement rather than
+incremental polish of the current screens. Reanimate measures a clone frame by
+frame against the reference instead of guessing timing and easing on the first
+pass.
+
+**Alternative considered:** continuing the existing per-section improvement
+list — rejected, it would polish a design the user wants replaced.
+
+## 2026-12-03 — Features become one tabbed stage, not a six-card grid
+
+**Decision:** The features section now follows Grassfeld's "managing" pattern:
+a centred statement, six tab pills across the top, and one pastel stage that
+re-tints per feature. The left column carries the feature title, description,
+two CTAs and four short tags; the right column carries a labelled sample-data
+board built from the shared ledger figures. The section is a client component
+with roving-tabindex arrow-key navigation, a 300 ms pane entrance and a 400 ms
+colour change, both disabled under `prefers-reduced-motion`.
+
+**Why:** Six equal cards gave every claim the same weight and pushed the page
+into a long scroll. The tabbed stage lets the same six stories share one frame,
+keeps the AI assistant example visible as product rather than prose, and lets
+the page reuse the hero's pastel language without copying Grassfeld's imagery.
+
+**Alternative considered:** Keeping the two-column card grid and only
+restyling it. Rejected because the reference's rhythm comes from the single
+large stage and the tab shelf, which a card grid cannot reproduce.
+
+## 2026-12-03 — Feature boards are labelled sample data
+
+**Decision:** Every illustrated board in the features stage is decorative
+(`aria-hidden`), carries a visible "Sample data" caption, and draws its figures
+from `ledgerSamples` where they exist.
+
+**Why:** The section sells live balances and AI logging; unlabelled numbers
+would read as a real account. The hero already labels its phone and cards the
+same way, so the page keeps one honesty rule.
+
+**Alternative considered:** Real authenticated screenshots. Rejected because
+the landing page is public and a screenshot of the demo account would leak a
+fixture that is not the visitor's data.

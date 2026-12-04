@@ -1,40 +1,100 @@
 {
   "routes": [
     {
-      "label": "summary-desktop",
-      "path": "/dashboard",
-      "viewport": { "width": 1440, "height": 1000 },
-      "theme": "dark",
-      "auth": true,
-      "expect": "Income + Assets − Expenses, since your first entry",
-      "actions": [{ "wait": 2000 }]
+      "label": "landing-hero-desktop",
+      "path": "/",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "expect": "money in view",
+      "actions": [
+        {
+          "wait": 1600
+        }
+      ]
     },
     {
-      "label": "summary-laptop",
-      "path": "/dashboard",
-      "viewport": { "width": 1024, "height": 900 },
-      "theme": "dark",
-      "auth": true,
-      "expect": "median of last 3 cycles",
-      "actions": [{ "wait": 2000 }]
+      "label": "landing-hero-mobile",
+      "path": "/",
+      "viewport": "mobile",
+      "theme": "light",
+      "expect": "money in view",
+      "actions": [
+        {
+          "wait": 1600
+        }
+      ]
     },
     {
-      "label": "summary-tablet",
-      "path": "/dashboard",
-      "viewport": { "width": 768, "height": 1024 },
+      "label": "landing-hero-dark",
+      "path": "/",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
       "theme": "dark",
-      "auth": true,
-      "expect": "median of last 3 cycles",
-      "actions": [{ "wait": 2000 }]
+      "expect": "money in view",
+      "actions": [
+        {
+          "wait": 1600
+        }
+      ]
     },
     {
-      "label": "summary-mobile",
-      "path": "/dashboard",
-      "viewport": { "width": 375, "height": 812 },
-      "theme": "dark",
-      "auth": true,
-      "expect": "median of last 3 cycles",
-      "actions": [{ "wait": 2000 }]
+      "label": "landing-features-desktop",
+      "path": "/#features",
+      "viewport": {
+        "width": 1440,
+        "height": 1200
+      },
+      "theme": "light",
+      "expect": "Track it all in one place",
+      "actions": [
+        {
+          "scrollTo": "#features"
+        },
+        {
+          "wait": 900
+        }
+      ]
+    },
+    {
+      "label": "landing-features-assistant",
+      "path": "/#features",
+      "viewport": {
+        "width": 1440,
+        "height": 1100
+      },
+      "theme": "light",
+      "expect": "Log transactions by typing",
+      "actions": [
+        {
+          "scrollTo": "#features"
+        },
+        {
+          "click": "text=Type to log"
+        },
+        {
+          "wait": 900
+        }
+      ]
+    },
+    {
+      "label": "landing-features-mobile",
+      "path": "/#features",
+      "viewport": "mobile",
+      "theme": "light",
+      "expect": "Everything you need to take control of your money",
+      "actions": [
+        {
+          "scrollTo": "#features"
+        },
+        {
+          "wait": 900
+        }
+      ]
     }
   ]
 }

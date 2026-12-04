@@ -12,7 +12,7 @@ const anchors = [
 export default function LandingNav() {
   return (
     <header className="sticky top-0 z-30 border-b border-rule bg-canvas/85 backdrop-blur-md">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-1 px-6 py-3 md:h-16 md:flex-nowrap md:py-0 lg:px-10">
+      <div className="mx-auto flex max-w-[1400px] flex-wrap items-center gap-x-6 gap-y-1 px-6 py-3 md:h-16 md:flex-nowrap md:py-0 lg:px-10">
         <Link
           href="/"
           className="order-1 flex items-center text-ink transition-colors hover:text-signal"
@@ -45,7 +45,7 @@ export default function LandingNav() {
           </Link>
           <Link
             href="/login"
-            className="inline-flex min-h-11 items-center gap-2 bg-ink px-4 text-[13px] font-semibold text-canvas transition-colors hover:bg-signal hover:text-on-signal"
+            className="inline-flex min-h-11 items-center gap-2 rounded-[10px] bg-ink px-4 text-[13px] font-semibold text-canvas transition-colors hover:bg-signal hover:text-on-signal"
           >
             Get started
           </Link>
