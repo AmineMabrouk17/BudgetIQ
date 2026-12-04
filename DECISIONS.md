@@ -294,3 +294,18 @@ same glass language closes that seam without adding a new interaction.
 **Alternative considered:** Keeping the bar full-bleed and only rounding the
 badge. Rejected because the strip would still read as a divider, not part of
 the hero's product stage.
+
+## 2026-12-03 — How it works becomes a pastel stage with numbered cards
+
+**Decision:** The three steps leave the flat dark band and become white glass
+cards on one rounded pastel stage, with the section's eyebrow, condensed
+heading and lede centred above them. Each card carries a tinted 01/02/03 chip,
+soft shadow and a 90 ms stagger.
+
+**Why:** The dark grid was the page's sharpest break between the pastel hero,
+ticker and features stage. One continuous pastel surface keeps the scroll in the
+same visual system while the numbered chips preserve the step order.
+
+**Alternative considered:** Keeping the dark band and rounding its corners.
+Rejected because the band still read as a separate page, not a continuation of
+the product stage.

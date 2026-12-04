@@ -128,6 +128,39 @@
           "wait": 900
         }
       ]
+    },
+    {
+      "label": "landing-how-it-works-desktop",
+      "path": "/#how-it-works",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "expect": "Tracking your money in three steps",
+      "actions": [
+        {
+          "scrollTo": "#how-it-works"
+        },
+        {
+          "wait": 1200
+        }
+      ]
+    },
+    {
+      "label": "landing-how-it-works-mobile",
+      "path": "/#how-it-works",
+      "viewport": "mobile",
+      "theme": "light",
+      "expect": "Create your account",
+      "actions": [
+        {
+          "scrollTo": "#how-it-works"
+        },
+        {
+          "wait": 1200
+        }
+      ]
     }
   ]
 }
