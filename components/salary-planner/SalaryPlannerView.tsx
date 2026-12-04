@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useCurrencyFormatter } from "@/lib/currency/use-display-currency";
 import { computeBudgetTargets } from "@/lib/salary-planner";
+import styles from "@/components/salary-planner/salary-planner.module.css";
 import { saveSalaryPlanAction, clearAdvisorChatAction } from "@/app/actions/salary-planner";
 import MarkdownMessage from "@/components/ai/MarkdownMessage";
 import type { SalaryPlan, PlannerChatMessage } from "@/types/salary-planner";
@@ -129,7 +130,7 @@ export default function SalaryPlannerView({ initialPlan }: { initialPlan: Salary
   }
 
   return (
-    <div className="space-y-8">
+    <div className={`${styles.page} space-y-8`}>
       {/* Top Banner / Salary Controls */}
       <div className="card bg-base-100 border border-base-200 shadow-sm">
         <div className="card-body gap-6">
@@ -156,7 +157,7 @@ export default function SalaryPlannerView({ initialPlan }: { initialPlan: Salary
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-base-200">
-            <div className="form-control">
+            <div className="form-control min-w-0">
               <label className="label">
                 <span className="label-text font-semibold">Monthly Salary</span>
               </label>
@@ -166,20 +167,20 @@ export default function SalaryPlannerView({ initialPlan }: { initialPlan: Salary
                 value={salary || ""}
                 onChange={(e) => setSalary(Number(e.target.value))}
                 placeholder="Enter your monthly salary (e.g. 5000)"
-                className="input input-bordered w-full font-bold text-lg"
+                className="input input-bordered w-full min-w-0 font-bold text-lg"
               />
             </div>
 
             <div className="form-control justify-center">
-              <label className="label cursor-pointer justify-start gap-4">
+              <label className="label cursor-pointer !flex-wrap justify-start gap-4">
                 <input
                   type="checkbox"
                   className="checkbox checkbox-primary"
                   checked={hasDependents}
                   onChange={(e) => setHasDependents(e.target.checked)}
                 />
-                <div>
-                  <span className="label-text font-semibold">Do you support a family or have family commitments?</span>
+                <div className="min-w-0 flex-1">
+                  <span className="label-text whitespace-normal font-semibold">Do you support a family or have family commitments?</span>
                   <p className="text-xs text-base-content/60">
                     Raises the emergency fund target from 3–6 months to a full year (12 months).
                   </p>

@@ -1941,3 +1941,10 @@
     transform: none;
   }
 }
+
+/* Audit guard: clipped decorative layers (closed drawers, hover tooltips)
+   must never widen the document on small screens. Real content wraps. */
+html,
+body {
+  overflow-x: clip;
+}

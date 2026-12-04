@@ -356,3 +356,6 @@
     transform: none;
   }
 }
+
+.ctaRow { display: flex; justify-content: center; }
+.footerGithub { color: #0c1116; font-weight: 600; }

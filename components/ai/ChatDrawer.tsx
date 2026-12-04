@@ -5,6 +5,7 @@ import { Bot, Loader2, Send, X } from "lucide-react";
 import type { ChatActionResponse, ParsedTransactionAction } from "@/lib/gemini";
 import MessageBubble from "@/components/ai/MessageBubble";
 import { AssistantContext } from "@/components/ai/assistant-context";
+import styles from "@/components/ai/chat.module.css";
 import VoiceRecorderButton, {
   type VoiceRecorderStatus,
 } from "@/components/ai/VoiceRecorderButton";
@@ -209,7 +210,7 @@ export default function ChatDrawer({
             ref={openButtonRef}
             type="button"
             onClick={() => setIsOpen(true)}
-            className="btn btn-primary btn-circle fixed bottom-6 right-6 z-40 hidden shadow-lg lg:inline-flex"
+            className={`${styles.fab} btn btn-circle fixed bottom-6 right-6 z-40 hidden shadow-lg lg:inline-flex`}
             aria-label="Open AI assistant"
             aria-expanded={isOpen}
             aria-controls="chat-drawer-panel"
@@ -230,12 +231,12 @@ export default function ChatDrawer({
             role="dialog"
             aria-modal="true"
             aria-label="BudgetIQ Assistant"
-            className="flex h-full w-80 max-w-[85vw] flex-col bg-base-100 shadow-xl"
+            className={styles.panel}
           >
-            <div className="flex items-center justify-between border-b border-base-200 p-4">
+            <div className={`${styles.header} flex items-center justify-between`}>
               <div className="flex items-center gap-2">
-                <Bot className="h-5 w-5 text-primary" />
-                <h2 className="font-bold">BudgetIQ Assistant</h2>
+                <span className={styles.headMark}><Bot size={18} /></span>
+                <h2 className={styles.headTitle}>BudgetIQ Assistant</h2>
               </div>
               <button
                 type="button"
@@ -247,9 +248,9 @@ export default function ChatDrawer({
               </button>
             </div>
 
-            <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto p-4">
+            <div ref={listRef} className={`${styles.thread} space-y-3`}>
               {messages.length === 0 && (
-                <p className="pt-10 text-center text-sm text-base-content/60">
+                <p className={styles.empty}>
                   Ask me anything about your finances.
                   <br />
                   Try: &ldquo;I spent $15 on coffee&rdquo;
@@ -297,7 +298,7 @@ export default function ChatDrawer({
             </div>
 
             <form
-              className="flex gap-2 border-t border-base-200 p-3"
+              className={styles.composer}
               onSubmit={(event) => {
                 event.preventDefault();
                 void sendMessage(input);
@@ -311,7 +312,7 @@ export default function ChatDrawer({
               />
               <input
                 ref={inputRef}
-                className="input input-bordered flex-1"
+                className={styles.input}
                 value={input}
                 onChange={(event) => setInput(event.target.value)}
                 placeholder="Ask or speak your transaction…"
@@ -319,7 +320,7 @@ export default function ChatDrawer({
                 disabled={isPending || isVoiceBusy}
               />
               <button
-                className="btn btn-primary"
+                className={styles.send}
                 type="submit"
                 disabled={
                   isPending || isVoiceBusy || input.trim().length === 0
