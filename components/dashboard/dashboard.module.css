@@ -39,7 +39,9 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-inline-start: auto;
 }
 
 .primary,
@@ -424,7 +426,7 @@
 /* Aliases used by the dashboard layout/page/actions. */
 .main { min-width: 0; flex: 1; padding-bottom: 6rem; outline: none; }
 .topbar :global(header.navbar) { border-bottom-color: var(--bi-rule); background: color-mix(in srgb, var(--bi-surface) 82%, transparent); }
-.head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 2rem; }
 .actionPrimary, .actionSecondary { display: inline-flex; min-height: 42px; align-items: center; justify-content: center; gap: 0.5rem; padding: 0 1.1rem; border-radius: 999px; font-size: 0.8125rem; font-weight: 600; }
 .actionPrimary { border: 1px solid #161719; background: #161719; color: #fff; }
 .actionSecondary { border: 1px solid var(--bi-rule); background: color-mix(in srgb, var(--bi-surface) 78%, transparent); color: var(--bi-ink); }
