@@ -8,14 +8,14 @@ describe("landing page metadata", () => {
     expect(metadata.description).not.toMatch(/budget planner|coming soon/i);
   });
 
-  it("sets an Open Graph image reusing the vertical logo asset", () => {
+  it("sets an Open Graph image reusing the light logo asset", () => {
     const image = Array.isArray(metadata.openGraph?.images)
       ? metadata.openGraph?.images[0]
       : undefined;
 
     expect(image).toBeDefined();
     if (typeof image === "object" && image && "url" in image) {
-      expect(image.url).toContain("logo-vertical");
+      expect(image.url).toContain("logo-light");
     }
   });
 });

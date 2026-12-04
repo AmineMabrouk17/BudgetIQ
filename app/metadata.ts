@@ -11,6 +11,13 @@ export const metadata: Metadata = {
     title: "BudgetIQ — Your money, finally under control.",
     description:
       "Track income, expenses, and assets with an AI assistant that logs transactions from natural language. Free, open source, no ads.",
-    images: [{ url: "/logo-vertical-light.png", alt: "BudgetIQ" }],
+    images: [
+      {
+        url: "/logo-light.png",
+        width: 512,
+        height: 512,
+        alt: "BudgetIQ",
+      },
+    ],
   },
 };

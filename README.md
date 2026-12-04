@@ -1,25 +1,17 @@
-<p align="center">
-  <img src="public/nobg-logo.png" alt="BudgetIQ" width="420" />
-</p>
-
-# BudgetIQ
-
-
-
-
-
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="public/logo-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="public/logo-light.png">
+    <img alt="BudgetIQ Logo" src="public/logo-light.png" width="160">
+  </picture>
+  <h1>BudgetIQ</h1>
+  <p>Your money, finally under control.</p>
+</div>
 
 
 
 https://github.com/user-attachments/assets/c69c1722-97c3-4c33-82f3-f667d8dfdbce
 
-
-
-
-
-
-
-### Your money, finally under control.
 
 BudgetIQ is a personal finance app you can host yourself. You track your **income**, **expenses** and **assets** in one place — or just type a sentence like *"I spent $45 on groceries today"* and let the built-in **AI assistant** record it for you after one confirmation click.
 

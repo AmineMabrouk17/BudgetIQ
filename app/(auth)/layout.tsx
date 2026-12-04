@@ -17,7 +17,7 @@ export default function AuthLayout({
 
         <header className={styles.top}>
           <Link href="/" className={styles.brand} aria-label="BudgetIQ home">
-            <BrandMark />
+            <BrandMark theme="light" />
           </Link>
           <Link href="/" className={styles.back}>
             Back to site

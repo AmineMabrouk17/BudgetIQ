@@ -3,6 +3,7 @@ import Link from "next/link";
 import { LogOut } from "lucide-react";
 import { getUser } from "@/lib/supabase/server";
 import { signOut } from "@/app/actions/auth";
+import Logo from "@/components/Logo";
 import ThemeToggle from "@/components/ThemeToggle";
 import CurrencySelect from "@/components/CurrencySelect";
 
@@ -27,13 +28,7 @@ export default async function Navbar() {
           href="/"
           className="flex items-center gap-2 px-1 text-xl font-bold sm:px-2"
         >
-          <Image
-            src="/logo-icon-light.png"
-            alt="BudgetIQ logo"
-            width={32}
-            height={32}
-            className="h-8 w-8 rounded-lg"
-          />
+          <Logo className="h-9 w-auto" priority />
           {/* The wordmark is the first thing to go at 375: the logo still
               identifies the product, and the row has to fit a currency
               select, a theme toggle and an avatar beside it. */}

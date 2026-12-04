@@ -18,7 +18,7 @@ export default function LandingFooter() {
           <div className={styles.footerGrid}>
             <div className={styles.footerBrand}>
               <div className={styles.footerMark}>
-                <BrandMark />
+                <BrandMark theme="light" />
               </div>
               <p className={styles.footerNote}>
                 BudgetIQ · Open source under MIT

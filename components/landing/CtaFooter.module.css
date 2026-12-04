@@ -202,17 +202,10 @@
   gap: 10px;
 }
 
-/* BrandMark's cells use theme ink; pin them to this always-light card so
-   the mark stays visible in dark mode. */
+/* The footer card is a light poster in either theme, and BrandMark is pinned
+   to the light mark for it, so only the wordmark's ink needs fixing. */
 .footerMark {
   color: #0c1116;
-}
-.footerMark svg rect {
-  fill: #0c1116;
-}
-
-.footerMark svg rect:last-child {
-  fill: #2a34d6;
 }
 
 .footerNote {
