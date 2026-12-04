@@ -5,7 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useSearchParams } from "next/navigation";
 import { verifyTurnstile } from "@/app/actions/auth";
-import { Loader2, Globe, Mail, Send } from "lucide-react";
+import { Loader2, Mail, Send } from "lucide-react";
+import styles from "./login-form.module.css";
 import { checkLoginRateLimit } from "@/app/actions/auth";
 
 const TURNSTILE_SCRIPT_URL =
@@ -309,135 +310,197 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="card w-full bg-base-100 shadow-xl">
-      <div className="card-body">
-        <h2 className="card-title justify-center text-2xl">Sign in to BudgetIQ</h2>
-        <p className="text-center text-sm text-base-content/70">
+    <div className={styles.card}>
+      <header className={styles.head}>
+        <p className={styles.eyebrow}>
+          {mode === "signin" ? "Welcome back" : "Create your account"}
+        </p>
+        <h1 className={styles.title}>
+          {mode === "signin"
+            ? "Sign in to BudgetIQ"
+            : "Create your BudgetIQ account"}
+        </h1>
+        <p className={styles.sub}>
           Track your income, expenses, and assets.
         </p>
+      </header>
 
-        <div className="mt-4 flex flex-col gap-3">
-          <button
-            className="btn btn-outline"
-            onClick={signInWithGoogle}
-            disabled={pendingOAuth || pendingEmail}
-          >
-            {pendingOAuth ? <Loader2 className="animate-spin" /> : <Globe />}
-            Continue with Google
-          </button>
-        </div>
-
-        <div className="divider my-4">or</div>
-
-        <div role="tablist" className="tabs tabs-lift">
-          <button
-            role="tab"
-            className={`tab ${mode === "signin" ? "tab-active" : ""}`}
-            onClick={() => switchMode("signin")}
-          >
-            Sign in
-          </button>
-          <button
-            role="tab"
-            className={`tab ${mode === "signup" ? "tab-active" : ""}`}
-            onClick={() => switchMode("signup")}
-          >
-            Create account
-          </button>
-        </div>
-
-        <form className="mt-4 flex flex-col gap-3" onSubmit={handleSubmit}>
-          {mode === "signup" && (
-            <div className="flex gap-3">
-              <label className="form-control w-full">
-                <span className="label-text mb-1">First name</span>
-                <input
-                  className="input input-bordered w-full"
-                  type="text"
-                  value={firstName}
-                  onChange={(e) => setFirstName(e.target.value)}
-                  required
-                  autoComplete="given-name"
-                />
-              </label>
-              <label className="form-control w-full">
-                <span className="label-text mb-1">Last name</span>
-                <input
-                  className="input input-bordered w-full"
-                  type="text"
-                  value={lastName}
-                  onChange={(e) => setLastName(e.target.value)}
-                  required
-                  autoComplete="family-name"
-                />
-              </label>
-            </div>
-          )}
-          <label className="form-control w-full">
-            <span className="label-text mb-1">Email</span>
-            <input
-              className="input input-bordered w-full"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              autoComplete="email"
-            />
-          </label>
-          <label className="form-control w-full">
-            <span className="label-text mb-1">Password</span>
-            <input
-              className="input input-bordered w-full"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              minLength={6}
-              autoComplete={mode === "signup" ? "new-password" : "current-password"}
-            />
-          </label>
-          {turnstileSiteKey && (
-            <div
-              key={mode}
-              ref={turnstileContainerRef}
-              className="mt-1 flex min-h-[65px] justify-center"
-            />
-          )}
-          <button
-            className="btn btn-primary mt-2"
-            disabled={pendingEmail || pendingOAuth}
-          >
-            {pendingEmail ? <Loader2 className="animate-spin" /> : <Mail />}
-            {mode === "signin" ? "Sign in" : "Create account"}
-          </button>
-        </form>
-
-        {callbackError && (
-          <div className="alert alert-error mt-4">
-            <span>Sign-in failed. Please try again.</span>
-          </div>
+      <button
+        type="button"
+        className={styles.google}
+        onClick={signInWithGoogle}
+        disabled={pendingOAuth || pendingEmail}
+      >
+        {pendingOAuth ? (
+          <Loader2 className={styles.spinner} aria-hidden="true" />
+        ) : (
+          <GoogleMark />
         )}
-        {error && (
-          <div className="alert alert-error mt-4">
-            <span>{error}</span>
-          </div>
-        )}
-        {errorAction === "resend" && (
-          <button
-            className="btn btn-ghost btn-sm mt-2"
-            onClick={resendConfirmation}
-            disabled={pendingEmail}
-          >
-            {pendingEmail ? <Loader2 className="animate-spin" /> : <Send />}
-            Resend confirmation email
-          </button>
-        )}
-        {message && (
-          <div className="alert alert-success mt-4">
-            <span>{message}</span>
-          </div>
-        )}
+        Continue with Google
+      </button>
+
+      <div className={styles.divider}>
+        <span>or</span>
       </div>
+
+      <div
+        role="tablist"
+        aria-label="Authentication mode"
+        className={styles.tabs}
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === "signin"}
+          className={`${styles.tab} ${
+            mode === "signin" ? styles.tabActive : ""
+          }`}
+          onClick={() => switchMode("signin")}
+        >
+          Sign in
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === "signup"}
+          className={`${styles.tab} ${
+            mode === "signup" ? styles.tabActive : ""
+          }`}
+          onClick={() => switchMode("signup")}
+        >
+          Create account
+        </button>
+      </div>
+
+      <form className={styles.form} onSubmit={handleSubmit}>
+        {mode === "signup" && (
+          <div className={styles.nameRow}>
+            <label className={styles.field}>
+              <span className={styles.label}>First name</span>
+              <input
+                className={styles.input}
+                type="text"
+                value={firstName}
+                onChange={(e) => setFirstName(e.target.value)}
+                required
+                autoComplete="given-name"
+              />
+            </label>
+            <label className={styles.field}>
+              <span className={styles.label}>Last name</span>
+              <input
+                className={styles.input}
+                type="text"
+                value={lastName}
+                onChange={(e) => setLastName(e.target.value)}
+                required
+                autoComplete="family-name"
+              />
+            </label>
+          </div>
+        )}
+
+        <label className={styles.field}>
+          <span className={styles.label}>Email</span>
+          <input
+            className={styles.input}
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+            autoComplete="email"
+          />
+        </label>
+
+        <label className={styles.field}>
+          <span className={styles.label}>Password</span>
+          <input
+            className={styles.input}
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+            minLength={6}
+            autoComplete={mode === "signup" ? "new-password" : "current-password"}
+          />
+        </label>
+
+        {turnstileSiteKey && (
+          <div key={mode} ref={turnstileContainerRef} className={styles.turnstile} />
+        )}
+
+        <button
+          type="submit"
+          className={styles.submit}
+          disabled={pendingEmail || pendingOAuth}
+        >
+          {pendingEmail ? (
+            <Loader2 className={styles.spinner} aria-hidden="true" />
+          ) : (
+            <Mail size={16} strokeWidth={2} aria-hidden="true" />
+          )}
+          {mode === "signin" ? "Sign in" : "Create account"}
+        </button>
+      </form>
+
+      {callbackError && (
+        <div className={styles.alert} role="alert">
+          Sign-in failed. Please try again.
+        </div>
+      )}
+      {error && (
+        <div className={styles.alert} role="alert">
+          {error}
+        </div>
+      )}
+      {errorAction === "resend" && (
+        <button
+          type="button"
+          className={styles.resend}
+          onClick={resendConfirmation}
+          disabled={pendingEmail}
+        >
+          {pendingEmail ? (
+            <Loader2 className={styles.spinner} aria-hidden="true" />
+          ) : (
+            <Send size={14} strokeWidth={2} aria-hidden="true" />
+          )}
+          Resend confirmation email
+        </button>
+      )}
+      {message && (
+        <div className={styles.alertSuccess} role="status">
+          {message}
+        </div>
+      )}
     </div>
+  );
+}
+
+function GoogleMark() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      className={styles.googleMark}
+      focusable="false"
+    >
+      <path
+        d="M21.6 12.23c0-.71-.06-1.4-.18-2.05H12v3.87h5.38a4.6 4.6 0 0 1-2 3.02v2.51h3.24c1.9-1.75 2.98-4.33 2.98-7.35Z"
+        fill="#4285F4"
+      />
+      <path
+        d="M12 22c2.7 0 4.96-.9 6.62-2.42l-3.24-2.51c-.9.6-2.05.96-3.38.96-2.6 0-4.8-1.76-5.59-4.12H3.07v2.59A10 10 0 0 0 12 22Z"
+        fill="#34A853"
+      />
+      <path
+        d="M6.41 13.91a6 6 0 0 1 0-3.82V7.5H3.07a10 10 0 0 0 0 9l3.34-2.59Z"
+        fill="#FBBC05"
+      />
+      <path
+        d="M12 5.98c1.47 0 2.79.5 3.82 1.49l2.87-2.87A9.6 9.6 0 0 0 12 2a10 10 0 0 0-8.93 5.5l3.34 2.59C7.2 7.73 9.4 5.98 12 5.98Z"
+        fill="#EA4335"
+      />
+    </svg>
   );
 }
