@@ -354,6 +354,21 @@
         }
       ],
       "expect": "All spending"
+    },
+    {
+      "label": "forgot-password-desktop",
+      "path": "/forgot-password",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "expect": "Reset your password",
+      "actions": [
+        {
+          "wait": 600
+        }
+      ]
     }
   ]
 }

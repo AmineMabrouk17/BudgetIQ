@@ -118,6 +118,27 @@ CREATE TABLE IF NOT EXISTS public.currency_rates (
     rate_to_usd NUMERIC(12, 6) NOT NULL CHECK (rate_to_usd > 0),
     fetched_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
 );
+-- Public reference data: everyone may read, only the server-side service role
+-- may refresh it. Without this, the public anon key could poison every user's
+-- displayed balances.
+ALTER TABLE public.currency_rates ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Currency rates are publicly readable" ON public.currency_rates;
+CREATE POLICY "Currency rates are publicly readable"
+ON public.currency_rates
+FOR SELECT
+TO anon, authenticated
+USING (true);
+REVOKE INSERT, UPDATE, DELETE ON public.currency_rates FROM anon, authenticated;
+GRANT SELECT ON public.currency_rates TO anon, authenticated;
+ALTER TABLE public.currency_rates ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Currency rates are publicly readable" ON public.currency_rates;
+CREATE POLICY "Currency rates are publicly readable"
+ON public.currency_rates
+FOR SELECT
+TO anon, authenticated
+USING (true);
+GRANT SELECT ON public.currency_rates TO anon, authenticated;
+REVOKE INSERT, UPDATE, DELETE ON public.currency_rates FROM anon, authenticated;
 
 -- ===== 0005_profiles_income_fields.sql =====
 ALTER TABLE public.profiles

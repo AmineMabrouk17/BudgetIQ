@@ -1,3 +1,4 @@
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import {
   CURRENCY_CODES,
@@ -23,7 +24,8 @@ async function readStoredRates(): Promise<CurrencyRateRow[]> {
 }
 
 async function upsertStoredRates(rates: CurrencyRates): Promise<void> {
-  const supabase = await createClient();
+  // Writes are server-only: the table is public-read but never anon-writable.
+  const supabase = createAdminClient();
   const rows = Object.entries(rates).map(([currency, rate_to_usd]) => ({
     currency,
     rate_to_usd,

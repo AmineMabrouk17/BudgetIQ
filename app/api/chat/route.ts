@@ -31,6 +31,12 @@ export async function POST(request: NextRequest) {
     limit: CHAT_RATE_LIMIT,
     window: CHAT_RATE_WINDOW,
   });
+  if (rate.unavailable) {
+    return NextResponse.json(
+      { error: "The assistant is temporarily unavailable." },
+      { status: 503 }
+    );
+  }
   if (!rate.success) {
     return NextResponse.json(
       { error: "Rate limit exceeded" },
