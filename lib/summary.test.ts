@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeSummary } from "@/lib/summary";
+import { computeSummary, groupCategoryTail } from "@/lib/summary";
 import type { Transaction, TransactionScope } from "@/types/transaction";
 
 const NOW = new Date(2026, 2, 15, 9);
@@ -185,5 +185,46 @@ describe("computeSummary pay cycles", () => {
     expect(summary.cycle.startedOn).toBe("6 Feb");
     expect(summary.cycle.dayIndex).toBe(27);
     expect(summary.cycle.baselineCount).toBe(0);
+  });
+});
+
+describe("groupCategoryTail", () => {
+  it("keeps the largest categories and groups the long tail", () => {
+    const categories = Array.from({ length: 10 }, (_, index) => ({
+      category: `Category ${index + 1}`,
+      amount: 100 - index * 5,
+    }));
+
+    const grouped = groupCategoryTail(categories, 7);
+
+    expect(grouped.total).toBe(775);
+    expect(grouped.visible).toHaveLength(7);
+    expect(grouped.other).toEqual({
+      category: "Other",
+      amount: 180,
+      count: 3,
+    });
+  });
+
+  it("does not invent an Other row when everything fits", () => {
+    const grouped = groupCategoryTail(
+      [
+        { category: "Rent", amount: 1200 },
+        { category: "Food", amount: 40 },
+      ],
+      7
+    );
+
+    expect(grouped.total).toBe(1240);
+    expect(grouped.visible).toHaveLength(2);
+    expect(grouped.other).toBeNull();
+  });
+
+  it("handles an empty list", () => {
+    expect(groupCategoryTail([], 7)).toEqual({
+      total: 0,
+      visible: [],
+      other: null,
+    });
   });
 });

@@ -4,6 +4,7 @@ import {
   CURRENCY_RATES_TTL_MS,
   convertFromUsd,
   formatCurrency,
+  formatCurrencyWhole,
   hasRateFor,
   isRateStale,
   needsRateRefresh,
@@ -183,5 +184,20 @@ describe("pickRates", () => {
 
   it("exposes the base currency constant for the base rate", () => {
     expect(BASE_CURRENCY).toBe("USD");
+  });
+});
+
+describe("formatCurrencyWhole", () => {
+  it("drops minor units for chart labels", () => {
+    expect(formatCurrencyWhole(1240.4, "USD", {})).toBe("$1,240");
+    expect(formatCurrencyWhole(1240.5, "USD", {})).toBe("$1,241");
+  });
+
+  it("converts and formats in the chosen currency", () => {
+    expect(formatCurrencyWhole(100, "EUR", { EUR: 0.9 })).toBe("€90");
+  });
+
+  it("falls back to the base currency when no rate exists", () => {
+    expect(formatCurrencyWhole(100, "EUR", {})).toBe("$100");
   });
 });

@@ -96,6 +96,37 @@ export function formatCurrency(
   return formatterFor(safeCode).format(amountUsd * rate);
 }
 
+const wholeFormatterCache = new Map<string, Intl.NumberFormat>();
+
+function wholeFormatterFor(code: string): Intl.NumberFormat {
+  let formatter = wholeFormatterCache.get(code);
+  if (!formatter) {
+    formatter = new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: code,
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0,
+    });
+    wholeFormatterCache.set(code, formatter);
+  }
+  return formatter;
+}
+
+/**
+ * Money for chart labels and summary rails, where cents are noise and would
+ * crowd the data marks. Exact amounts stay in tooltips and accessible tables.
+ */
+export function formatCurrencyWhole(
+  amountUsd: number,
+  code: string,
+  rates: CurrencyRates
+): string {
+  const safeCode = CURRENCY_CODES.includes(code) ? code : BASE_CURRENCY;
+  const rate = rateFor(safeCode, rates);
+  if (rate === null) return wholeFormatterFor(BASE_CURRENCY).format(amountUsd);
+  return wholeFormatterFor(safeCode).format(amountUsd * rate);
+}
+
 export function isRateStale(
   fetchedAt: string | Date,
   now: Date = new Date(),
