@@ -75,6 +75,15 @@
   --bi-positive: #08734e;
   --bi-negative: #b02a1e;
   --bi-focus: #1c24a8;
+  /* Ranked category ramp: brand signal → ink → quiet tints. */
+  --bi-cat-1: #2a34d6;
+  --bi-cat-2: #1d268f;
+  --bi-cat-3: #0c1116;
+  --bi-cat-4: #414b57;
+  --bi-cat-5: #5c6773;
+  --bi-cat-6: #8b96a5;
+  --bi-cat-7: #b9c1cc;
+  --bi-cat-8: #d3d8e0;
   --bi-sheet: #0b0f14;
   --bi-sheet-ink: #f0f2f4;
   --bi-sheet-soft: rgb(240 242 244 / 0.62);
@@ -102,6 +111,15 @@
   --bi-positive: #4bd9a0;
   --bi-negative: #ff8a73;
   --bi-focus: #a3aeff;
+  /* Ranked category ramp: signal → light ink → quiet grey. */
+  --bi-cat-1: #8492ff;
+  --bi-cat-2: #5c6ce0;
+  --bi-cat-3: #edf1f6;
+  --bi-cat-4: #b3bdca;
+  --bi-cat-5: #8b96a5;
+  --bi-cat-6: #626d7a;
+  --bi-cat-7: #414b57;
+  --bi-cat-8: #28323d;
   --bi-sheet: #141b24;
 }
 
@@ -124,6 +142,15 @@
     --bi-positive: #4bd9a0;
     --bi-negative: #ff8a73;
     --bi-focus: #a3aeff;
+    /* Ranked category ramp: signal → light ink → quiet grey. */
+    --bi-cat-1: #8492ff;
+    --bi-cat-2: #5c6ce0;
+    --bi-cat-3: #edf1f6;
+    --bi-cat-4: #b3bdca;
+    --bi-cat-5: #8b96a5;
+    --bi-cat-6: #626d7a;
+    --bi-cat-7: #414b57;
+    --bi-cat-8: #28323d;
     --bi-sheet: #141b24;
   }
 }

@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 const securityHeaders = [
@@ -32,13 +32,14 @@ function readAllowedDevOrigins(): string[] {
   // Turbopack evaluates next.config.ts in a worker that does not have
   // .env.local loaded into process.env, so fall back to reading the file.
   try {
-    const cwd = process.cwd();
-    const file = join(cwd, ".env.local");
+    const file = join(process.cwd(), ".env.local");
+    // .env.local is optional (and absent on Vercel). Only read it when it is
+    // actually present; a missing file is not an error.
+    if (!existsSync(file)) return [];
     const line = readFileSync(file, "utf8")
       .split("\n")
       .map((l) => l.trim())
       .find((l) => l.startsWith("ALLOWED_DEV_ORIGINS="));
-    console.error("[next.config] debug cwd=", cwd, "line=", line);
     if (line) {
       return line
         .slice("ALLOWED_DEV_ORIGINS=".length)
@@ -46,8 +47,8 @@ function readAllowedDevOrigins(): string[] {
         .map((s) => s.trim())
         .filter(Boolean);
     }
-  } catch (e) {
-    console.error("[next.config] debug read error:", e);
+  } catch {
+    // A malformed or unreadable optional file is not a build failure.
   }
   return [];
 }

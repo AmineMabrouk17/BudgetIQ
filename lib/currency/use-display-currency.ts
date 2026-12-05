@@ -6,6 +6,7 @@ import {
   BASE_CURRENCY,
   DEFAULT_DISPLAY_CURRENCY,
   formatCurrency,
+  formatCurrencyWhole,
   getDisplayCurrencySnapshot,
   hasRateFor,
   subscribeToDisplayCurrency,
@@ -129,6 +130,17 @@ export function useCurrencyFormatter(): (amountUsd: number) => string {
 
   return useMemo(
     () => (amountUsd: number) => formatCurrency(amountUsd, code, rates ?? {}),
+    [code, rates]
+  );
+}
+
+/** Whole-unit money for chart marks and summary rails. */
+export function useCurrencyWholeFormatter(): (amountUsd: number) => string {
+  const code = useDisplayCurrency();
+  const { rates } = useCurrencyRates();
+
+  return useMemo(
+    () => (amountUsd: number) => formatCurrencyWhole(amountUsd, code, rates ?? {}),
     [code, rates]
   );
 }

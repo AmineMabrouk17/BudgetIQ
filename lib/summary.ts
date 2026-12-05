@@ -55,6 +55,43 @@ export type CategoryTotal = {
   amount: number;
 };
 
+export type CategoryTail = {
+  total: number;
+  /** The largest categories, in the order supplied (the input is sorted). */
+  visible: CategoryTotal[];
+  /** Everything after the visible slice, collapsed into one row. */
+  other: (CategoryTotal & { count: number }) | null;
+};
+
+/**
+ * Collapse the long tail of category totals into a single Other row.
+ *
+ * Charts can only carry a handful of distinguishable slices. Keeping the
+ * largest categories visible and grouping the remainder makes the ring honest
+ * without turning the legend into a 23-item list.
+ */
+export function groupCategoryTail(
+  categories: CategoryTotal[],
+  limit = 7
+): CategoryTail {
+  const total = categories.reduce((sum, c) => sum + c.amount, 0);
+  const safeLimit = Math.max(0, Math.floor(limit));
+  const visible = categories.slice(0, safeLimit);
+  const tail = categories.slice(safeLimit);
+
+  if (tail.length === 0) return { total, visible, other: null };
+
+  return {
+    total,
+    visible,
+    other: {
+      category: "Other",
+      amount: tail.reduce((sum, c) => sum + c.amount, 0),
+      count: tail.length,
+    },
+  };
+}
+
 export function groupExpensesByCategory(
   transactions: Transaction[]
 ): CategoryTotal[] {

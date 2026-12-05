@@ -17,6 +17,7 @@ vi.mock("@/components/dashboard/CategoryChart", () => ({
 
 vi.mock("@/lib/currency/use-display-currency", () => ({
   useCurrencyFormatter: () => (amount: number) => `$${amount.toFixed(2)}`,
+  useCurrencyWholeFormatter: () => (amount: number) => `$${amount.toFixed(0)}`,
 }));
 
 function makeTransaction(overrides: Partial<Transaction>): Transaction {
