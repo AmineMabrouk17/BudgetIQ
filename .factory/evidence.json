@@ -221,6 +221,139 @@
           "wait": 600
         }
       ]
+    },
+    {
+      "label": "dashboard-cashflow-split",
+      "path": "/dashboard",
+      "viewport": {
+        "width": 1440,
+        "height": 1200
+      },
+      "theme": "light",
+      "auth": true,
+      "actions": [
+        {
+          "click": "button:has-text('Split')"
+        },
+        {
+          "wait": 400
+        }
+      ],
+      "expect": "income and expenses"
+    },
+    {
+      "label": "dashboard-cashflow-net",
+      "path": "/dashboard",
+      "viewport": {
+        "width": 1440,
+        "height": 1200
+      },
+      "theme": "light",
+      "auth": true,
+      "actions": [
+        {
+          "click": "button:has-text('Net')"
+        },
+        {
+          "wait": 400
+        }
+      ],
+      "expect": "monthly net"
+    },
+    {
+      "label": "dashboard-category-ledger",
+      "path": "/dashboard",
+      "viewport": {
+        "width": 1440,
+        "height": 1200
+      },
+      "theme": "light",
+      "auth": true,
+      "actions": [
+        {
+          "click": "button:has-text('Category Breakdown')"
+        },
+        {
+          "wait": 400
+        }
+      ],
+      "expect": "All spending"
+    },
+    {
+      "label": "dashboard-category-ranked",
+      "path": "/dashboard",
+      "viewport": {
+        "width": 1440,
+        "height": 1200
+      },
+      "theme": "light",
+      "auth": true,
+      "actions": [
+        {
+          "click": "button:has-text('Category Breakdown')"
+        },
+        {
+          "click": "button:has-text('Ranked')"
+        },
+        {
+          "wait": 400
+        }
+      ],
+      "expect": "of all spending"
+    },
+    {
+      "label": "dashboard-category-mobile",
+      "path": "/dashboard",
+      "viewport": "mobile",
+      "theme": "light",
+      "auth": true,
+      "actions": [
+        {
+          "click": "button:has-text('Category Breakdown')"
+        },
+        {
+          "wait": 400
+        }
+      ],
+      "expect": "All spending"
+    },
+    {
+      "label": "dashboard-cashflow-dark",
+      "path": "/dashboard",
+      "viewport": {
+        "width": 1440,
+        "height": 1200
+      },
+      "theme": "dark",
+      "auth": true,
+      "actions": [
+        {
+          "click": "button:has-text('Split')"
+        },
+        {
+          "wait": 400
+        }
+      ],
+      "expect": "income and expenses"
+    },
+    {
+      "label": "dashboard-category-dark",
+      "path": "/dashboard",
+      "viewport": {
+        "width": 1440,
+        "height": 1200
+      },
+      "theme": "dark",
+      "auth": true,
+      "actions": [
+        {
+          "click": "button:has-text('Category Breakdown')"
+        },
+        {
+          "wait": 400
+        }
+      ],
+      "expect": "All spending"
     }
   ]
 }
