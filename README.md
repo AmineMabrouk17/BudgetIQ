@@ -20,7 +20,7 @@ The dashboard then shows where you stand: net balance, income, spending, savings
 The source code is public on GitHub, there is a free hosted demo, there are no ads, and all your data lives in your own Supabase project.
 
 <p align="center">
-  <a href="https://budgetiq-two.vercel.app/" target="_blank">
+  <a href="https://budget-iq-smoky.vercel.app/" target="_blank">
     <img src="https://img.shields.io/badge/Live_Demo-Visit_Now-1e3a5f?style=for-the-badge&logo=vercel&logoColor=white" alt="Live Demo" />
   </a>
   <a href="https://github.com/AmineMabrouk17/BudgetIQ" target="_blank">
@@ -378,5 +378,5 @@ There is no `LICENSE` file in the repository yet, so no license is formally gran
 <p align="center">
   <strong>BudgetIQ — Your money, finally under control.</strong>
   <br />
-  <a href="https://budgetiq-two.vercel.app/">Live App</a> · <a href="https://github.com/AmineMabrouk17/BudgetIQ">GitHub</a>
+  <a href="https://budget-iq-smoky.vercel.app/">Live App</a> · <a href="https://github.com/AmineMabrouk17/BudgetIQ">GitHub</a>
 </p>
