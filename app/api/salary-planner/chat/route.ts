@@ -21,6 +21,12 @@ export async function POST(request: NextRequest) {
     window: 60,
   });
 
+  if (rate.unavailable) {
+    return NextResponse.json(
+      { error: "The AI advisor is temporarily unavailable." },
+      { status: 503 }
+    );
+  }
   if (!rate.success) {
     return NextResponse.json(
       { error: "Rate limit exceeded. Please wait a moment and try again." },

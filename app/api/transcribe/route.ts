@@ -7,6 +7,10 @@ import {
   normalizeAudioMimeType,
   transcribeAudio,
 } from "@/lib/transcribe";
+import {
+  RequestBodyTooLargeError,
+  readLimitedFormData,
+} from "@/lib/transcribe-body";
 
 export const runtime = "nodejs";
 
@@ -87,6 +91,12 @@ export async function POST(request: NextRequest) {
     limit: TRANSCRIBE_RATE_LIMIT,
     window: TRANSCRIBE_RATE_WINDOW,
   });
+  if (rate.unavailable) {
+    return NextResponse.json(
+      { error: "Voice transcription is temporarily unavailable." },
+      { status: 503 }
+    );
+  }
   if (!rate.success) {
     return NextResponse.json(
       { error: "Rate limit exceeded" },
@@ -104,8 +114,14 @@ export async function POST(request: NextRequest) {
 
   let form: FormData;
   try {
-    form = await request.formData();
-  } catch {
+    form = await readLimitedFormData(request);
+  } catch (error) {
+    if (error instanceof RequestBodyTooLargeError) {
+      return NextResponse.json(
+        { error: "That recording is too long. Keep voice notes under a minute." },
+        { status: 413 }
+      );
+    }
     return NextResponse.json(
       { error: "Invalid multipart body" },
       { status: 400 }

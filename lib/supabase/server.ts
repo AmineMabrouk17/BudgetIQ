@@ -4,6 +4,7 @@ import { cache } from "react";
 import { env } from "@/lib/env";
 import { getPreviewMockSession } from "@/lib/auth/preview-bypass";
 import { readSessionUser, type SessionUser } from "@/lib/auth/session";
+import { AUTH_COOKIE_OPTIONS } from "@/lib/supabase/cookie-options";
 
 export type { SessionUser };
 
@@ -14,6 +15,7 @@ export async function createClient() {
     env.NEXT_PUBLIC_SUPABASE_URL,
     env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
     {
+      cookieOptions: AUTH_COOKIE_OPTIONS,
       cookies: {
         getAll() {
           return cookieStore.getAll();

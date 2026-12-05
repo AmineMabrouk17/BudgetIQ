@@ -20,8 +20,29 @@ type HeaderReader = { get(name: string): string | null };
 export const PREVIEW_USER_ID = "preview-synthetic-user";
 export const PREVIEW_USER_EMAIL = "preview-bot@internal.test";
 export const PREVIEW_USER_NAME = "Preview Test Bot";
-const MAX_TIMESTAMP_DRIFT_MS = 5 * 60 * 1000;
+export const PREVIEW_NONCE_HEADER = "x-test-auth-nonce";
+
+const MAX_TIMESTAMP_DRIFT_MS = 60 * 1000;
 const SESSION_TTL_MS = 60 * 60 * 1000;
+const MIN_SECRET_LENGTH = 32;
+const MAX_NONCE_LENGTH = 128;
+const FORBIDDEN_SECRETS = new Set([
+  "local-preview-secret",
+  "local-evidence-secret",
+  "local-secret",
+]);
+
+function previewSecret(): string | null {
+  const secret = process.env.PREVIEW_TEST_SECRET?.trim();
+  if (
+    !secret ||
+    secret.length < MIN_SECRET_LENGTH ||
+    FORBIDDEN_SECRETS.has(secret)
+  ) {
+    return null;
+  }
+  return secret;
+}
 
 export function getPreviewMockSession(
   headersList: HeaderReader
@@ -32,20 +53,23 @@ export function getPreviewMockSession(
     return null;
   }
 
-  const secret = process.env.PREVIEW_TEST_SECRET;
+  const secret = previewSecret();
   if (!secret) return null;
 
   const signature = headersList.get("x-test-auth-signature");
   const timestamp = headersList.get("x-test-auth-timestamp");
-  if (!signature || !timestamp) return null;
+  const nonce = headersList.get(PREVIEW_NONCE_HEADER);
+  if (!signature || !timestamp || !nonce) return null;
+  if (nonce.length < 16 || nonce.length > MAX_NONCE_LENGTH) return null;
 
-  // Replay protection: reject signatures older than 5 minutes.
-  const timeDiff = Math.abs(Date.now() - parseInt(timestamp, 10));
-  if (isNaN(timeDiff) || timeDiff > MAX_TIMESTAMP_DRIFT_MS) return null;
+  const timestampMs = Number.parseInt(timestamp, 10);
+  if (!Number.isFinite(timestampMs)) return null;
+  const now = Date.now();
+  if (Math.abs(now - timestampMs) > MAX_TIMESTAMP_DRIFT_MS) return null;
 
   const expectedSignature = crypto
     .createHmac("sha256", secret)
-    .update(timestamp)
+    .update(`${timestamp}.${nonce}`)
     .digest("hex");
 
   if (
@@ -58,22 +82,21 @@ export function getPreviewMockSession(
     return null;
   }
 
-  const now = new Date();
   return {
     user: {
       id: PREVIEW_USER_ID,
       email: PREVIEW_USER_EMAIL,
       name: PREVIEW_USER_NAME,
-      role: "admin",
+      role: "authenticated",
       aud: "authenticated",
       app_metadata: {},
       user_metadata: {
         full_name: PREVIEW_USER_NAME,
         name: PREVIEW_USER_NAME,
       },
-      created_at: now.toISOString(),
-      updated_at: now.toISOString(),
+      created_at: new Date(now).toISOString(),
+      updated_at: new Date(now).toISOString(),
     },
-    expires: new Date(now.getTime() + SESSION_TTL_MS).toISOString(),
+    expires: new Date(now + SESSION_TTL_MS).toISOString(),
   };
 }

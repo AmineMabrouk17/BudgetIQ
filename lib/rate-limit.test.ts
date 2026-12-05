@@ -8,6 +8,7 @@ async function loadRateLimit() {
 
 afterEach(() => {
   vi.restoreAllMocks();
+  vi.unstubAllEnvs();
   delete process.env.UPSTASH_REDIS_REST_URL;
   delete process.env.UPSTASH_REDIS_REST_TOKEN;
   vi.resetModules();
@@ -72,6 +73,37 @@ describe("rateLimit (in-memory fallback)", () => {
     });
     expect(other.success).toBe(true);
     expect(other.remaining).toBe(2);
+  });
+
+  it("fails closed in production without a shared limiter", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    delete process.env.RATE_LIMIT_ALLOW_MEMORY;
+    const rateLimit = await loadRateLimit();
+
+    const result = await rateLimit({
+      prefix: "test",
+      identifier: "user-1",
+      limit: 3,
+      window: 60,
+    });
+
+    expect(result.success).toBe(false);
+    expect(result.unavailable).toBe(true);
+  });
+
+  it("allows an explicit single-instance memory fallback", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("RATE_LIMIT_ALLOW_MEMORY", "1");
+    const rateLimit = await loadRateLimit();
+
+    const result = await rateLimit({
+      prefix: "test",
+      identifier: "user-1",
+      limit: 3,
+      window: 60,
+    });
+
+    expect(result.success).toBe(true);
   });
 
   it("resets the window after it elapses", async () => {

@@ -73,7 +73,7 @@ Use it whenever the change is behind auth. A login redirect is never evidence.
 Run the same capture locally:
 
 ```bash
-VERCEL_ENV=preview PREVIEW_TEST_SECRET=local-secret \
+VERCEL_ENV=preview PREVIEW_TEST_SECRET=<at-least-32-random-characters> \
   APP_URL=http://127.0.0.1:3000 \
   node scripts/capture-evidence.mjs --base-dir . --pr-dir . --out-dir /tmp/evidence
 ```

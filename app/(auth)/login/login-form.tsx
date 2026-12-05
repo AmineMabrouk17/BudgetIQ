@@ -2,12 +2,10 @@
 
 import type { FormEvent } from "react";
 import { useEffect, useRef, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { verifyTurnstile } from "@/app/actions/auth";
 import { Loader2, Mail, Send } from "lucide-react";
 import styles from "./login-form.module.css";
-import { checkLoginRateLimit } from "@/app/actions/auth";
 
 const TURNSTILE_SCRIPT_URL =
   "https://challenges.cloudflare.com/turnstile/v0/api.js";
@@ -18,6 +16,16 @@ type Mode = "signin" | "signup";
 type ErrorAction = "switchToSignIn" | "switchToSignUp" | "resend" | null;
 
 type AuthError = { code?: string; message?: string; status?: number } | null;
+
+type AuthResponse = {
+  ok?: boolean;
+  error?: string;
+  code?: string;
+  action?: string;
+  needsConfirmation?: boolean;
+  signedIn?: boolean;
+  url?: string;
+};
 
 function friendlyError(
   error: AuthError
@@ -52,7 +60,7 @@ function friendlyError(
   }
   if (code === "weak_password") {
     return {
-      message: "Password is too weak — use at least 6 characters.",
+      message: "Password must be at least 12 characters.",
       action: null,
     };
   }
@@ -87,8 +95,6 @@ export default function LoginPage() {
   const turnstileTokenRef = useRef<string | null>(null);
   const searchParams = useSearchParams();
   const callbackError = searchParams.get("error");
-
-  const supabase = createClient();
 
   useEffect(() => {
     if (!turnstileSiteKey) return;
@@ -178,11 +184,11 @@ export default function LoginPage() {
     resetTurnstile();
   }
 
-  function applyError(error: AuthError) {
-    const { message, action } = friendlyError(error);
-    setError(message);
-    setErrorAction(action);
-    if (action === "switchToSignIn") {
+  function applyError(authError: AuthError, action?: ErrorAction) {
+    const friendly = friendlyError(authError);
+    setError(friendly.message);
+    setErrorAction(action ?? friendly.action);
+    if (friendly.action === "switchToSignIn") {
       setMode("signin");
       setPassword("");
     }
@@ -192,12 +198,25 @@ export default function LoginPage() {
     setError(null);
     setMessage(null);
     setPendingOAuth(true);
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo: `${window.location.origin}/auth/callback` },
-    });
-    if (error) {
-      applyError(error);
+
+    try {
+      const response = await fetch("/api/auth/oauth", { method: "POST" });
+      const data = (await response.json().catch(() => null)) as AuthResponse | null;
+      const url = data?.url;
+      if (!response.ok || !url) {
+        applyError({
+          message: data?.error ?? "Could not start Google sign-in.",
+          status: response.status,
+        });
+        setPendingOAuth(false);
+        return;
+      }
+      window.location.href = url;
+    } catch {
+      applyError({
+        message: "Could not start Google sign-in. Please try again.",
+        status: 503,
+      });
       setPendingOAuth(false);
     }
   }
@@ -206,19 +225,31 @@ export default function LoginPage() {
     setError(null);
     setMessage(null);
     setPendingEmail(true);
-    const { error } = await supabase.auth.resend({
-      type: "signup",
-      email,
-      options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
-    });
-    setPendingEmail(false);
-    if (error) {
-      applyError(error);
-    } else {
+    try {
+      const response = await fetch("/api/auth/resend", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      const data = (await response.json().catch(() => null)) as AuthResponse | null;
+      if (!response.ok) {
+        applyError({
+          message: data?.error ?? "Could not resend the confirmation email.",
+          status: response.status,
+        });
+        return;
+      }
       setErrorAction(null);
       setMessage(
         "Confirmation email sent. Check your inbox (and spam) to verify your account."
       );
+    } catch {
+      applyError({
+        message: "Could not resend the confirmation email. Please try again.",
+        status: 503,
+      });
+    } finally {
+      setPendingEmail(false);
     }
   }
 
@@ -233,7 +264,8 @@ export default function LoginPage() {
     // keys set it is not enforced (so the app stays testable without
     // Cloudflare); in production builds we always require it to fail loudly if
     // the env is misconfigured.
-    const turnstileEnforced = Boolean(turnstileSiteKey) || process.env.NODE_ENV === "production";
+    const turnstileEnforced =
+      Boolean(turnstileSiteKey) || process.env.NODE_ENV === "production";
     if (turnstileEnforced && !turnstileTokenValue) {
       setError("Please complete the security check before submitting.");
       resetTurnstile();
@@ -242,71 +274,61 @@ export default function LoginPage() {
 
     setPendingEmail(true);
 
-    if (turnstileTokenValue) {
-      const verification = await verifyTurnstile(turnstileTokenValue);
-      if (!verification.ok) {
-        setError(verification.error);
-        resetTurnstile();
-        setPendingEmail(false);
+    try {
+      const endpoint =
+        mode === "signup" ? "/api/auth/signup" : "/api/auth/login";
+      const body =
+        mode === "signup"
+          ? {
+              email,
+              password,
+              firstName,
+              lastName,
+              turnstileToken: turnstileTokenValue ?? undefined,
+            }
+          : {
+              email,
+              password,
+              turnstileToken: turnstileTokenValue ?? undefined,
+            };
+
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const data = (await response.json().catch(() => null)) as AuthResponse | null;
+
+      if (!response.ok || !data?.ok) {
+        applyError(
+          {
+            code: data?.code,
+            message: data?.error,
+            status: response.status,
+          },
+          data?.action === "resend" ? "resend" : undefined
+        );
         return;
       }
-    }
 
-    const limitCheck = await checkLoginRateLimit(email);
-    if (!limitCheck.ok) {
-      setError(limitCheck.error);
-      setPendingEmail(false);
-      return;
-    }
-
-    if (mode === "signup") {
-      const { data, error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: {
-          data: { full_name: `${firstName.trim()} ${lastName.trim()}`.trim() },
-          emailRedirectTo: `${window.location.origin}/auth/callback`,
-        },
-      });
-      if (error) {
-        applyError(error);
-      } else if (data.session) {
-        window.location.href = "/dashboard";
-      } else if (
-        data.user &&
-        Array.isArray(data.user.identities) &&
-        data.user.identities.length === 0
-      ) {
-        applyError({
-          code: "user_already_exists",
-          message: "User already registered",
-        });
-      } else {
+      if (data.needsConfirmation) {
         setErrorAction("resend");
         setMessage(
           `We sent a confirmation link to ${email}. Check your inbox (and spam) to verify your account.`
         );
+        return;
       }
-    } else {
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      });
-      if (error) {
-        applyError(error);
-      } else if (data.session) {
-        window.location.href = "/dashboard";
-      } else {
-        applyError({
-          code: "invalid_credentials",
-          message:
-            "We couldn't sign you in. Your email may not be confirmed yet — check your inbox (and spam) for the confirmation link.",
-        });
-      }
-    }
 
-    setPendingEmail(false);
-    resetTurnstile();
+      window.location.replace("/dashboard");
+    } catch {
+      applyError({
+        message: "Something went wrong on our end. Please try again in a moment.",
+        status: 503,
+      });
+    } finally {
+      setPendingEmail(false);
+      resetTurnstile();
+    }
   }
 
   return (
@@ -420,10 +442,21 @@ export default function LoginPage() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
-            minLength={6}
+            minLength={mode === "signup" ? 12 : 1}
             autoComplete={mode === "signup" ? "new-password" : "current-password"}
           />
         </label>
+
+        {mode === "signin" && (
+          <div className="flex justify-end">
+            <Link
+              href="/forgot-password"
+              className="text-xs font-semibold text-[#2a34d6] underline-offset-2 hover:underline"
+            >
+              Forgot password?
+            </Link>
+          </div>
+        )}
 
         {turnstileSiteKey && (
           <div key={mode} ref={turnstileContainerRef} className={styles.turnstile} />

@@ -2,22 +2,6 @@ import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import LoginForm from "./login-form";
 
-vi.mock("@/lib/supabase/client", () => ({
-  createClient: () => ({
-    auth: {
-      signInWithOAuth: vi.fn(),
-      signInWithPassword: vi.fn(),
-      signUp: vi.fn(),
-      resend: vi.fn(),
-    },
-  }),
-}));
-
-vi.mock("@/app/actions/auth", () => ({
-  verifyTurnstile: vi.fn(),
-  checkLoginRateLimit: vi.fn(),
-}));
-
 vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
@@ -56,5 +40,19 @@ describe("LoginForm", () => {
     expect(
       screen.getByRole("button", { name: "Create account" })
     ).toBeInTheDocument();
+  });
+
+  it("links to the password reset flow and enforces 12 characters on signup", () => {
+    render(<LoginForm />);
+
+    expect(
+      screen.getByRole("link", { name: /forgot password/i })
+    ).toHaveAttribute("href", "/forgot-password");
+
+    fireEvent.click(screen.getByRole("tab", { name: "Create account" }));
+    expect(screen.getByLabelText(/password/i)).toHaveAttribute(
+      "minlength",
+      "12"
+    );
   });
 });

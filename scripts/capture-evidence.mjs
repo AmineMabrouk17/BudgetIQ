@@ -186,20 +186,23 @@ async function waitForServer(url, timeoutMs = 45000) {
 
 /** Signed headers that make the app treat this request as the demo user. */
 function previewAuthHeaders() {
-  if (!previewSecret) {
+  if (!previewSecret || previewSecret.length < 32) {
     fail(
-      'routes[].auth is true but PREVIEW_TEST_SECRET is not set. The demo session ' +
-        'is signed with this secret; the workflow sets it per run.'
+      'routes[].auth is true but PREVIEW_TEST_SECRET is missing or shorter than ' +
+        '32 characters. The demo session is signed with this secret; the workflow ' +
+        'sets a fresh value per run.'
     );
   }
   const timestamp = String(Date.now());
+  const nonce = crypto.randomBytes(16).toString('hex');
   const signature = crypto
     .createHmac('sha256', previewSecret)
-    .update(timestamp)
+    .update(`${timestamp}.${nonce}`)
     .digest('hex');
   return {
     'x-test-auth-signature': signature,
     'x-test-auth-timestamp': timestamp,
+    'x-test-auth-nonce': nonce,
   };
 }
 

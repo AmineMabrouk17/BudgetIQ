@@ -1,11 +1,19 @@
+import crypto from "node:crypto";
 import path from "node:path";
 import { defineConfig, devices } from "@playwright/test";
 
 /**
  * The signed demo session used by authenticated specs and evidence capture.
- * Locally this must match the value passed to `webServer.env` below.
+ * Locally this must match the value passed to `webServer.env` below. A weak or
+ * missing value is replaced with a fresh 32-byte secret so preview auth can
+ * never be unlocked with a repository-known default.
  */
-const previewSecret = process.env.PREVIEW_TEST_SECRET ?? "local-preview-secret";
+const configuredPreviewSecret = process.env.PREVIEW_TEST_SECRET;
+const previewSecret =
+  configuredPreviewSecret && configuredPreviewSecret.length >= 32
+    ? configuredPreviewSecret
+    : crypto.randomBytes(32).toString("hex");
+process.env.PREVIEW_TEST_SECRET = previewSecret;
 
 /**
  * Chromium's fake microphone reads this file, so a voice-note spec can record

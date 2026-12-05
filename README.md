@@ -156,7 +156,7 @@ Data is written through **Server Actions** in `app/actions/` (transactions, sala
 - **Node.js 20.9 or newer** (Next.js 16 requires it) and **pnpm**.
 - A free or paid **[Supabase](https://supabase.com)** project.
 - At least one AI key: **[Gemini](https://aistudio.google.com)** (preferred) or **[OpenRouter](https://openrouter.ai)** as a fallback. The app refuses to call the AI if neither is set, but the rest of the app still works.
-- Optional: [Cloudflare Turnstile](https://dash.cloudflare.com) keys for bot protection and [Upstash Redis](https://upstash.com) for shared rate limits. Exchange rates come from a free, keyless API — no extra key needed.
+- [Cloudflare Turnstile](https://dash.cloudflare.com) keys for bot protection (required in production) and [Upstash Redis](https://upstash.com) for shared rate limits (required in production; auth/AI endpoints fail closed without it). Exchange rates come from a free, keyless API — no extra key needed.
 
 ### 2. Install
 
@@ -186,10 +186,13 @@ Only the two Supabase values are checked at startup; the others enable specific 
 | `OPENROUTER_API_KEY` | AI backup when Gemini is out of quota | No |
 | `OPENROUTER_FALLBACK_MODEL` | Override backup model (default `nvidia/nemotron-3-ultra-550b-a55b:free`) | No |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Login bot protection. Optional in development, required in production builds | Prod: yes |
-| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Shared rate limits across server instances. Without them, limits are kept in memory | No |
-| `ADMIN_PASSWORD`, `SUPABASE_SERVICE_ROLE_KEY` | Unlocking `/admin` and listing all users | Only for `/admin` |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Shared rate limits across server instances | **Yes in production** (auth/AI endpoints fail closed without it) |
+| `RATE_LIMIT_ALLOW_MEMORY` | Explicitly allow the in-memory limiter in production (single-instance self-host only) | No |
+| `ADMIN_PASSWORD` | Unlocking `/admin`; minimum 16 characters, no default | Only for `/admin` |
+| `ADMIN_SESSION_SECRET` | Optional separate HMAC key for admin session cookies (32+ random chars) | No |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server-only key for `/admin` and FX-rate refresh | Only for those features |
 | `ALLOWED_DEV_ORIGINS` | Extra localhost-like origins for `next dev` | No |
-| `PREVIEW_TEST_SECRET` | Signed demo user for Vercel preview captures | No |
+| `PREVIEW_TEST_SECRET` | Signed demo user for Vercel preview captures; minimum 32 random chars | No |
 
 The service-role key bypasses Row-Level Security. Keep it server-side only and never prefix it with `NEXT_PUBLIC_`.
 
@@ -203,15 +206,16 @@ Open your Supabase project → **SQL Editor** and run [`supabase/apply-all.sql`]
 | `profiles` | One profile per user, created automatically on sign-up |
 | `custom_kpis` | Legacy table from the retired custom-KPI cards; nothing reads it now |
 | `salary_budget_plans` | Salary, four-pillar actuals, AI advice and chat history |
-| `currency_rates` | Cached exchange rates (public reference data, no RLS) |
+| `currency_rates` | Cached exchange rates (public read, server-only write via RLS) |
 
-The numbered files in `supabase/migrations/` are the same changes in order, if you prefer applying them one at a time.
+The numbered files in `supabase/migrations/` are the same changes in order, if you prefer applying them one at a time. Migration `0010_currency_rates_rls.sql` must be applied to existing projects: it makes `currency_rates` public-read but server-write-only.
 
 ### 5. Configure sign-in
 
 - In Supabase → **Authentication → Providers**, enable **Google** and fill in your OAuth client ID/secret from Google Cloud.
 - Add `http://localhost:3000/auth/callback` to **Authentication → URL Configuration** (and your production URL when you deploy).
-- Email/password works out of the box. For production verification and password-reset emails, configure Supabase SMTP, for example with [Resend](https://resend.com).
+- Email/password works out of the box. Configure Supabase SMTP (for example [Resend](https://resend.com)) for production verification and password-reset emails. The app now exposes `/forgot-password` and `/reset-password`; add `${NEXT_PUBLIC_SITE_URL}/auth/callback` to Supabase's redirect allowlist.
+- Enable Supabase Auth CAPTCHA (Turnstile), a minimum password length of 12, and leaked-password protection in the Supabase dashboard. These are project settings, not repository code.
 
 ### 6. Start the app
 
@@ -255,7 +259,7 @@ Open [http://localhost:3000](http://localhost:3000). If you set up Supabase corr
 `You type → /api/chat → Gemini (or OpenRouter) → JSON suggestion → confirmation card → Server Action → Supabase → dashboard refresh.`
 
 - Gemini uses the Interactions API with a strict JSON schema; OpenRouter is tried automatically if Gemini has no key, is saturated, or is out of quota. Transient overloads get retried with backoff; daily caps move on immediately.
-- Messages are capped at 1,000 characters, and each user gets 20 assistant requests per minute (25 per minute for the Salary Planner advisor). With Upstash configured, limits are shared across instances; otherwise each server keeps its own counter.
+- Messages are capped at 1,000 characters, and each user gets 20 assistant requests per minute (25 per minute for the Salary Planner advisor). Production requires Upstash so limits are shared across instances; without it, rate-limited endpoints fail closed. `RATE_LIMIT_ALLOW_MEMORY=1` is only for a deliberately single-instance self-host.
 - If both providers fail, the app shows a friendly error instead of breaking the page.
 
 ### The Salary Planner
@@ -335,7 +339,7 @@ e2e/                      Playwright browser tests
 2. Add the environment variables from step 3 above. Set `NEXT_PUBLIC_SITE_URL` to your production URL.
 3. Register `https://your-app.vercel.app/auth/callback` in Supabase → Authentication → URL Configuration, and use the same URL as your Google OAuth redirect.
 4. Configure production email delivery in Supabase, and set the Turnstile keys (production builds require them).
-5. If you use Upstash, add its Redis credentials so rate limits work across serverless instances.
+5. Add the Upstash Redis credentials. They are required in production so rate limits work across serverless instances; without them auth and AI endpoints return 503.
 6. Deploy, then open the live URL and sign in to confirm the callback works.
 
 If your Supabase database is in `eu-west-1`, co-locating the Vercel functions in a nearby region (for example Dublin, `dub1`) avoids a transatlantic round-trip. This is a hosting setting, not something in this repository.
