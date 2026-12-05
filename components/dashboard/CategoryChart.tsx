@@ -1,9 +1,16 @@
 "use client";
 
-import { Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
-import type { CategoryTotal } from "@/lib/summary";
-import { useCurrencyFormatter } from "@/lib/currency/use-display-currency";
-import { seriesColor } from "@/lib/chart-series";
+import { Cell, Pie, PieChart, ResponsiveContainer } from "recharts";
+
+import { categorySeriesColor } from "@/lib/chart-series";
+import {
+  useCurrencyFormatter,
+  useCurrencyWholeFormatter,
+} from "@/lib/currency/use-display-currency";
+import { groupCategoryTail, type CategoryTotal } from "@/lib/summary";
+
+import CategoryLedger, { type LedgerItem } from "./CategoryLedger";
+import styles from "./analytics.module.css";
 
 export default function CategoryChart({
   categories,
@@ -11,67 +18,78 @@ export default function CategoryChart({
   categories: CategoryTotal[];
 }) {
   const format = useCurrencyFormatter();
+  const formatWhole = useCurrencyWholeFormatter();
+  const groups = groupCategoryTail(categories, 7);
 
-  if (categories.length === 0) {
-    return (
-      <div className="card w-full bg-base-100 shadow">
-        <div className="card-body items-center text-center">
-          <h2 className="card-title">Spending by Category</h2>
-          <p className="text-sm text-base-content/70">
-            No expenses yet — your category breakdown will appear here.
-          </p>
-        </div>
-      </div>
-    );
+  const items: LedgerItem[] = groups.visible.map((category, index) => ({
+    name: category.category,
+    amount: category.amount,
+    color: categorySeriesColor(index),
+  }));
+
+  if (groups.other) {
+    items.push({
+      name: groups.other.category,
+      amount: groups.other.amount,
+      color: categorySeriesColor(items.length),
+      note: `${groups.other.count} ${
+        groups.other.count === 1 ? "category" : "categories"
+      }`,
+    });
   }
 
+  const ringData = items.map((item) => ({
+    name: item.name,
+    amount: item.amount,
+  }));
+
   return (
-    <div className="card w-full bg-base-100 shadow">
-      <div className="card-body">
-        <h2 className="card-title">Spending by Category</h2>
-        {/* The chart is decoration for anyone who cannot see it; the table
-            below carries the same numbers in text. */}
-        <div className="h-72 w-full" aria-hidden="true">
+    <div className={styles.categoryLayout}>
+      <div className={styles.ringBox}>
+        <div className={styles.ringChart} aria-hidden="true">
           <ResponsiveContainer width="100%" height="100%">
             <PieChart>
               <Pie
-                data={categories}
+                data={ringData}
                 dataKey="amount"
-                nameKey="category"
-                cx="50%"
-                cy="45%"
-                outerRadius={80}
+                nameKey="name"
+                innerRadius="62%"
+                outerRadius="94%"
+                paddingAngle={1.5}
+                startAngle={90}
+                endAngle={-270}
+                stroke="none"
+                isAnimationActive={false}
               >
-                {categories.map((entry, index) => (
-                  <Cell key={entry.category} fill={seriesColor(index)} />
+                {ringData.map((entry, index) => (
+                  <Cell key={entry.name} fill={items[index].color} />
                 ))}
               </Pie>
-              <Tooltip
-                formatter={(value) => format(Number(value))}
-                labelFormatter={(label) => label}
-              />
-              <Legend />
             </PieChart>
           </ResponsiveContainer>
         </div>
 
-        <table className="sr-only">
-          <caption>Spending by category, this month</caption>
-          <thead>
-            <tr>
-              <th scope="col">Category</th>
-              <th scope="col">Amount</th>
-            </tr>
-          </thead>
-          <tbody>
-            {categories.map((entry) => (
-              <tr key={entry.category}>
-                <th scope="row">{entry.category}</th>
-                <td>{format(entry.amount)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <div className={styles.ringCenter}>
+          <span className={styles.ringCap}>Total</span>
+          <strong className={styles.ringTotal}>{formatWhole(groups.total)}</strong>
+          <span className={styles.ringSub}>{categories.length} categories</span>
+        </div>
+      </div>
+
+      <div className={styles.ledger}>
+        <div className={styles.ledgerHead} aria-hidden="true">
+          <span />
+          <span>Category</span>
+          <span />
+          <span>Amount</span>
+          <span>Share</span>
+        </div>
+        <CategoryLedger
+          items={items}
+          total={groups.total}
+          formatAmount={format}
+          ariaLabel="Spending by category"
+        />
       </div>
     </div>
   );

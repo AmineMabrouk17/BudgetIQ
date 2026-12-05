@@ -13,6 +13,8 @@ import {
 import type { TrajectoryPoint } from "@/lib/analytics";
 import { useCurrencyFormatter } from "@/lib/currency/use-display-currency";
 import { PRIOR_SERIES_COLOR } from "@/lib/chart-series";
+import ChartHeader from "@/components/dashboard/ChartHeader";
+import ChartLegend from "@/components/dashboard/ChartLegend";
 
 interface CustomTooltipProps {
   active?: boolean;
@@ -105,29 +107,18 @@ export default function SpendingTrajectoryChart({
   return (
     <div className="card w-full border border-base-content/5 bg-base-100 shadow-sm">
       <div className="card-body p-6">
-        {/* Header with Title and custom Legend */}
-        <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h2 className="text-base font-semibold tracking-tight text-base-content">
-              Spending Trajectory
-            </h2>
-            <p className="text-xs text-base-content/50">
-              Cumulative month-to-date spending vs. prior month
-            </p>
-          </div>
-
-          {/* Clean inline legend */}
-          <div className="flex items-center gap-4 text-xs font-medium">
-            <div className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-signal ring-2 ring-signal/20" />
-              <span className="text-base-content/70">Current Month</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-base-content/50 ring-2 ring-base-content/10" />
-              <span className="text-base-content/50">Prior Month</span>
-            </div>
-          </div>
-        </div>
+        <ChartHeader
+          title="Spending Trajectory"
+          subtitle="Cumulative month-to-date spending vs. prior month"
+          meta={
+            <ChartLegend
+              items={[
+                { label: "Current Month", color: "var(--bi-signal)" },
+                { label: "Prior Month", color: "var(--bi-ink-mute)" },
+              ]}
+            />
+          }
+        />
 
         {/* Chart — decorative. The table below carries the same numbers. */}
         <div className="h-72 w-full" aria-hidden="true">

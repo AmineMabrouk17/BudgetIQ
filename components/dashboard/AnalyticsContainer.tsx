@@ -1,18 +1,20 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
+
 import type { Transaction } from "@/types/transaction";
 import { getCashFlow, getTrajectory } from "@/lib/analytics";
 import { groupExpensesByCategory } from "@/lib/summary";
-import { useCurrencyFormatter } from "@/lib/currency/use-display-currency";
-import CashFlowChart from "@/components/dashboard/CashFlowChart";
+import CashFlowChart, {
+  type CashFlowView,
+} from "@/components/dashboard/CashFlowChart";
+import CategoryBreakdown, {
+  type CategoryView,
+} from "@/components/dashboard/CategoryBreakdown";
 import SpendingTrajectoryChart from "@/components/dashboard/SpendingTrajectoryChart";
-import CategoryChart from "@/components/dashboard/CategoryChart";
-import { seriesColor } from "@/lib/chart-series";
-import styles from "@/components/dashboard/dashboard.module.css";
+import styles from "@/components/dashboard/analytics.module.css";
 
 type TabKey = "cashflow" | "trajectory" | "categories";
-type CategoryView = "donut" | "ranked";
 
 const TABS: { key: TabKey; label: string }[] = [
   { key: "cashflow", label: "Cash Flow" },
@@ -35,147 +37,61 @@ export default function AnalyticsContainer({
   transactions: Transaction[];
 }) {
   const [activeTab, setActiveTab] = useState<TabKey>(getStoredTab);
+  const [cashFlowView, setCashFlowView] = useState<CashFlowView>("split");
   const [categoryView, setCategoryView] = useState<CategoryView>("donut");
-  const format = useCurrencyFormatter();
 
   useEffect(() => {
     sessionStorage.setItem(STORAGE_KEY, activeTab);
   }, [activeTab]);
 
   const cashFlowData = useMemo(() => getCashFlow(transactions), [transactions]);
-  const trajectoryData = useMemo(() => getTrajectory(transactions), [transactions]);
+  const trajectoryData = useMemo(
+    () => getTrajectory(transactions),
+    [transactions]
+  );
   const categories = useMemo(
     () => groupExpensesByCategory(transactions),
     [transactions]
   );
 
-  const totalAmount = useMemo(
-    () => categories.reduce((sum, c) => sum + c.amount, 0),
-    [categories]
-  );
-
   return (
-    <div className={styles.analytics}>
-      <div className="flex flex-col gap-4">
-        <div className={`${styles.analyticsHead} sm:flex-row sm:items-center sm:justify-between`}>
-          <div className={styles.tabs}>
-            {TABS.map((tab) => (
-              <button
-                key={tab.key}
-                className={activeTab === tab.key ? styles.tabActive : styles.tab}
-                onClick={() => setActiveTab(tab.key)}
-                aria-pressed={activeTab === tab.key}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
-
-          {activeTab === "categories" && categories.length > 0 && (
-            <div className={styles.tabs}>
-              <button
-                className={categoryView === "donut" ? styles.tabActive : styles.tab}
-                onClick={() => setCategoryView("donut")}
-                aria-pressed={categoryView === "donut"}
-              >
-                Donut
-              </button>
-              <button
-                className={categoryView === "ranked" ? styles.tabActive : styles.tab}
-                onClick={() => setCategoryView("ranked")}
-                aria-pressed={categoryView === "ranked"}
-              >
-                Ranked
-              </button>
-            </div>
-          )}
-        </div>
-
-        {activeTab === "cashflow" && <CashFlowChart data={cashFlowData} />}
-
-        {activeTab === "trajectory" && (
-          <SpendingTrajectoryChart data={trajectoryData} />
-        )}
-
-        {activeTab === "categories" && (
-          <>
-            {categoryView === "donut" && (
-              <CategoryChart categories={categories} />
-            )}
-            {categoryView === "ranked" && (
-              <RankedCategoryList
-                categories={categories}
-                totalAmount={totalAmount}
-                format={format}
-              />
-            )}
-          </>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function RankedCategoryList({
-  categories,
-  totalAmount,
-  format,
-}: {
-  categories: { category: string; amount: number }[];
-  totalAmount: number;
-  format: (amount: number) => string;
-}) {
-  if (categories.length === 0) {
-    return (
-      <div className={styles.analytics}>
-        <div className="card-body items-center text-center">
-          <h2 className="card-title">Spending by Category</h2>
-          <p className="text-sm text-base-content/60">
-            No expenses yet — your category breakdown will appear here.
-          </p>
+    <div id="analytics" className="flex w-full flex-col gap-4">
+      <div className="flex justify-center">
+        <div className={styles.mainTabs} role="group" aria-label="Analytics view">
+          {TABS.map((tab) => (
+            <button
+              key={tab.key}
+              className={
+                activeTab === tab.key ? styles.mainTabActive : styles.mainTab
+              }
+              onClick={() => setActiveTab(tab.key)}
+              aria-pressed={activeTab === tab.key}
+            >
+              {tab.label}
+            </button>
+          ))}
         </div>
       </div>
-    );
-  }
 
-  return (
-    <div className={styles.analytics}>
-      <div className="card-body">
-        <h2 className="card-title">Spending by Category</h2>
-        <ul className="flex flex-col gap-2">
-          {categories.map((cat, index) => {
-            const pct = totalAmount > 0 ? (cat.amount / totalAmount) * 100 : 0;
-            return (
-              <li key={cat.category} className="flex flex-col gap-1">
-                <div className="flex items-center justify-between text-sm">
-                  <span className="flex items-center gap-2">
-                    <span
-                      className="inline-block h-3 w-3 rounded-full"
-                      style={{
-                        backgroundColor: seriesColor(index),
-                      }}
-                    />
-                    {cat.category}
-                  </span>
-                  <span className="font-medium">{format(cat.amount)}</span>
-                </div>
-                <div className="h-2 w-full overflow-hidden rounded-full bg-base-300">
-                  <div
-                    className="h-full rounded-full transition-all duration-300 motion-reduce:transition-none"
-                    style={{
-                      width: `${pct}%`,
-                      backgroundColor: seriesColor(index),
-                    }}
-                  />
-                </div>
-                <span className="text-xs text-base-content/70">
-                  {pct.toFixed(1)}%
-                </span>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
+      {activeTab === "cashflow" && (
+        <CashFlowChart
+          data={cashFlowData}
+          view={cashFlowView}
+          onViewChange={setCashFlowView}
+        />
+      )}
+
+      {activeTab === "trajectory" && (
+        <SpendingTrajectoryChart data={trajectoryData} />
+      )}
+
+      {activeTab === "categories" && (
+        <CategoryBreakdown
+          categories={categories}
+          view={categoryView}
+          onViewChange={setCategoryView}
+        />
+      )}
     </div>
   );
 }
