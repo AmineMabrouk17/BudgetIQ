@@ -40,7 +40,7 @@ type BarLabelProps = {
   y?: number | string;
   width?: number | string;
   height?: number | string;
-  value?: number | string | null;
+  value?: number | string | boolean | null;
 };
 
 type CashFlowTooltipProps = {
