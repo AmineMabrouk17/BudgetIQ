@@ -39,26 +39,6 @@ const highlights: Highlight[] = [
   },
 ];
 
-function Star({ className, id }: { className: string; id: string }) {
-  return (
-    <span aria-hidden="true" className={className}>
-      <svg viewBox="0 0 48 48" fill="none">
-        <defs>
-          <linearGradient id={id} x1="6" y1="4" x2="42" y2="44">
-            <stop stopColor="#bfe4ff" />
-            <stop offset=".55" stopColor="#9fd8c6" />
-            <stop offset="1" stopColor="#b9a9f2" />
-          </linearGradient>
-        </defs>
-        <path
-          d="M24 2c2.4 11.4 8.6 17.6 20 20-11.4 2.4-17.6 8.6-20 20-2.4-11.4-8.6-17.6-20-20C15.4 19.6 21.6 13.4 24 2Z"
-          fill={`url(#${id})`}
-        />
-      </svg>
-    </span>
-  );
-}
-
 /**
  * The "Why BudgetIQ" argument, played out instead of asserted: the visitor
  * types a real phrase, the assistant answers, and one confirmation logs it.
@@ -75,9 +55,6 @@ export default function ProofSection() {
     >
       <div className={styles.wrap}>
         <div className={styles.stage}>
-          <Star className={styles.starA} id="proof-star-a" />
-          <Star className={styles.starB} id="proof-star-b" />
-
           <div className={styles.layout}>
             <Reveal variant="up" className={styles.copy}>
               <p className={styles.eyebrow}>
