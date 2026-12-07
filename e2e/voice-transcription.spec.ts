@@ -28,12 +28,14 @@ const TRANSCRIPT = "I spent 15 dollars on coffee this morning";
 const CHAT_RESPONSE = {
   message: "Shall I add this coffee for $15?",
   hasAction: true,
-  transaction: {
-    type: "expense",
-    title: "Coffee",
-    amount: 15,
-    category: "Food",
-  },
+  transactions: [
+    {
+      type: "expense",
+      title: "Coffee",
+      amount: 15,
+      category: "Food",
+    },
+  ],
 };
 
 async function screenshot(page: Page, name: string) {
@@ -103,7 +105,10 @@ test("a signed-in user records a voice note and logs the transaction", async ({
 
   // The assistant proposes the transaction in the same card as a typed message.
   await expect(dialog.getByText("Detected transaction")).toBeVisible();
-  await expect(dialog.getByText("Coffee — $15.00")).toBeVisible();
+  await expect(
+    dialog.getByText("Coffee", { exact: true })
+  ).toBeVisible();
+  await expect(dialog.getByText("$15.00")).toBeVisible();
   await screenshot(page, "02-transcript-and-proposal.png");
 
   await dialog.getByRole("button", { name: "Add Expense" }).click();

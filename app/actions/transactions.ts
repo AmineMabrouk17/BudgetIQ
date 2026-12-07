@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import {
   getTransactionsPage,
-  insertTransaction,
+  insertTransactions,
   removeTransaction,
 } from "@/lib/transactions";
 import { canonicalizeCategory } from "@/lib/categories";
@@ -111,22 +111,61 @@ function errorMessage(error: unknown): string {
   return "Something went wrong.";
 }
 
-export async function createTransaction(
-  input: CreateTransactionInput
-): Promise<CreateTransactionResult> {
-  const parsed = validateCreateInput(input);
-  if (!parsed.ok) return parsed;
+export type CreateTransactionsResult =
+  | { ok: true; transactions: Transaction[] }
+  | { ok: false; error: string };
 
-  try {
-    const transaction = await insertTransaction({
+const MAX_TRANSACTIONS_PER_BATCH = 25;
+
+/**
+ * Validates and inserts every transaction from one assistant message.
+ *
+ * Validation runs for the whole list before anything is written, so a bad
+ * amount on the second item cannot leave the first one in the ledger.
+ */
+export async function createTransactions(
+  inputs: CreateTransactionInput[]
+): Promise<CreateTransactionsResult> {
+  if (!Array.isArray(inputs) || inputs.length === 0) {
+    return { ok: false, error: "Add at least one transaction." };
+  }
+  if (inputs.length > MAX_TRANSACTIONS_PER_BATCH) {
+    return {
+      ok: false,
+      error: `Add at most ${MAX_TRANSACTIONS_PER_BATCH} transactions at a time.`,
+    };
+  }
+
+  const validated: CreateTransactionInput[] = [];
+  for (const input of inputs) {
+    const parsed = validateCreateInput(input);
+    if (!parsed.ok) return parsed;
+    validated.push({
       ...parsed.data,
       category: canonicalizeCategory(parsed.data.category),
     });
+  }
+
+  try {
+    const transactions = await insertTransactions(validated);
     revalidatePath("/dashboard");
-    return { ok: true, transaction };
+    return { ok: true, transactions };
   } catch (error) {
     return { ok: false, error: errorMessage(error) };
   }
+}
+
+export async function createTransaction(
+  input: CreateTransactionInput
+): Promise<CreateTransactionResult> {
+  const result = await createTransactions([input]);
+  if (!result.ok) return result;
+
+  const transaction = result.transactions[0];
+  if (!transaction) {
+    return { ok: false, error: "Transaction was not saved." };
+  }
+  return { ok: true, transaction };
 }
 
 export async function deleteTransaction(

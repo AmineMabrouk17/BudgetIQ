@@ -190,47 +190,68 @@ export async function getTransactionsBetween(
   return (data ?? []).map(toTransaction);
 }
 
-export async function insertTransaction(
-  input: CreateTransactionInput
-): Promise<Transaction> {
+/**
+ * Writes every input as one batch. The assistant proposes several
+ * transactions from a single message, and a partial save would leave the user
+ * with a ledger that disagrees with what they just confirmed.
+ */
+export async function insertTransactions(
+  inputs: CreateTransactionInput[]
+): Promise<Transaction[]> {
+  if (inputs.length === 0) return [];
+
   const userId = await requireUserId();
 
   // Signed preview sessions have no Supabase identity to write as, so their
   // QA writes land in the in-memory fixture store instead. Reads already use
   // that fixture (see `isPreviewDemoRequest`).
   if (await isPreviewDemoRequest()) {
-    const transaction: Transaction = {
-      id: randomUUID(),
-      user_id: userId,
-      type: input.type,
-      title: input.title,
-      amount: input.amount,
-      category: input.category ?? "General",
-      created_at: new Date().toISOString(),
-      scope: input.scope ?? "personal",
-    };
-    addPreviewDemoTransaction(transaction);
-    return transaction;
+    return inputs.map((input) => {
+      const transaction: Transaction = {
+        id: randomUUID(),
+        user_id: userId,
+        type: input.type,
+        title: input.title,
+        amount: input.amount,
+        category: input.category ?? "General",
+        created_at: new Date().toISOString(),
+        scope: input.scope ?? "personal",
+      };
+      addPreviewDemoTransaction(transaction);
+      return transaction;
+    });
   }
 
   const supabase = await createClient();
-  const row = {
+  const rows = inputs.map((input) => ({
     user_id: userId,
     type: input.type,
     title: input.title,
     amount: input.amount,
     category: input.category ?? "General",
     scope: input.scope ?? "personal",
-  };
+  }));
 
   const { data, error } = await supabase
     .from("transactions")
-    .insert(row)
-    .select()
-    .single();
+    .insert(rows)
+    .select();
 
   if (error) throw error;
-  return toTransaction(data);
+
+  const inserted = (data ?? []).map(toTransaction);
+  if (inserted.length !== inputs.length) {
+    throw new Error("Not all transactions were saved. Please try again.");
+  }
+  return inserted;
+}
+
+export async function insertTransaction(
+  input: CreateTransactionInput
+): Promise<Transaction> {
+  const [transaction] = await insertTransactions([input]);
+  if (!transaction) throw new Error("Transaction was not saved.");
+  return transaction;
 }
 
 export async function removeTransaction(id: string): Promise<void> {

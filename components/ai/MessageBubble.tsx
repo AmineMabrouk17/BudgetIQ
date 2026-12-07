@@ -9,13 +9,13 @@ import styles from "@/components/ai/chat.module.css";
 export default function MessageBubble({
   role,
   text,
-  action,
+  actions,
   error,
   viaVoice,
 }: {
   role: "user" | "assistant";
   text: string;
-  action?: ParsedTransactionAction;
+  actions?: ParsedTransactionAction[];
   error?: boolean;
   /** True when the message started as a recorded voice note. */
   viaVoice?: boolean;
@@ -41,7 +41,9 @@ export default function MessageBubble({
       </div>
       {/* Outside the chat grid: the card is wider than a bubble, and as a
           sibling it squeezes the bubble into a one-word column. */}
-      {action && <TransactionActionCard action={action} />}
+      {actions && actions.length > 0 && (
+        <TransactionActionCard actions={actions} />
+      )}
     </>
   );
 }

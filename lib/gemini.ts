@@ -18,7 +18,8 @@ export type ParsedTransactionAction = {
 export type ChatActionResponse = {
   message: string;
   hasAction: boolean;
-  transaction?: ParsedTransactionAction;
+  /** Every distinct transaction the message mentioned, in the order given. */
+  transactions?: ParsedTransactionAction[];
 };
 
 export { LlmError };
@@ -59,55 +60,62 @@ const strictAmount = z
     return amount;
   });
 
+const transactionSchema = z.object({
+  type: z.enum(TRANSACTION_TYPES, {
+    message: "Gemini response has an invalid transaction type",
+  }),
+  title: z
+    .string()
+    .trim()
+    .min(1, { message: "Gemini response is missing the transaction title" }),
+  amount: strictAmount,
+  category: z.string().trim().min(1).optional(),
+});
+
 const envelopeSchema = z.object({
   message: z
     .string()
     .trim()
     .min(1, { message: "Gemini response is missing a message" }),
   hasAction: z.boolean(),
-  transaction: z
-    .object({
-      type: z.enum(TRANSACTION_TYPES, {
-        message: "Gemini response has an invalid transaction type",
-      }),
-      title: z
-        .string()
-        .trim()
-        .min(1, { message: "Gemini response is missing the transaction title" }),
-      amount: strictAmount,
-      category: z.string().trim().min(1).optional(),
-    })
-    .optional(),
+  // The model is asked for an array. `transaction` is accepted as well so a
+  // single stray object from a model that ignored the schema still works.
+  transactions: z.unknown().optional(),
+  transaction: z.unknown().optional(),
 });
 
 const SYSTEM_PROMPT = `You are BudgetIQ, a friendly personal-finance assistant. Keep replies short and helpful.
 
-If the user's message is about tracking money — spending, earning, or acquiring an asset — set "hasAction" to true and fill the "transaction" object:
+If the user's message is about tracking money — spending, earning, or acquiring an asset — set "hasAction" to true and fill the "transactions" array with one object per distinct transaction:
+- List every separate purchase, payment, income, or asset the message mentions, in the order mentioned. "I spent $15 on coffee and $40 on gas" must produce two objects. Never merge two transactions into one object and never omit one.
 - "type" must be exactly "income", "expense", or "asset".
 - "title" is a short label, at most 255 characters.
 - "amount" is a positive number. Parse $, €, £, and plain numbers ("$45" -> 45, "15 euros" -> 15).
 - "category" is a best-guess category such as Food, Transport, Salary, Rent, or General.
-- "message" is a short, natural sentence inviting the user to log the transaction.
+- "message" is a short, natural sentence that mentions every detected transaction and invites the user to review or log them.
 
-If the message is not about tracking money, set "hasAction" to false and answer the question helpfully in "message".`;
+If the message is not about tracking money, set "hasAction" to false, set "transactions" to an empty array, and answer the question helpfully in "message".`;
 
 const RESPONSE_SCHEMA = {
   type: "object",
   properties: {
     message: { type: "string" },
     hasAction: { type: "boolean" },
-    transaction: {
-      type: "object",
-      properties: {
-        type: { type: "string", enum: ["income", "expense", "asset"] },
-        title: { type: "string" },
-        amount: { type: "number" },
-        category: { type: "string" },
+    transactions: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          type: { type: "string", enum: ["income", "expense", "asset"] },
+          title: { type: "string" },
+          amount: { type: "number" },
+          category: { type: "string" },
+        },
+        required: ["type", "title", "amount"],
       },
-      required: ["type", "title", "amount"],
     },
   },
-  required: ["message", "hasAction"],
+  required: ["message", "hasAction", "transactions"],
 } as const;
 
 export function parseEnvelope(raw: string): ChatActionResponse {
@@ -125,25 +133,45 @@ export function parseEnvelope(raw: string): ChatActionResponse {
     );
   }
 
-  const { message, hasAction, transaction } = parsed.data;
+  const { message, hasAction, transactions, transaction } = parsed.data;
   if (!hasAction) {
     return { message, hasAction: false };
   }
 
-  if (!transaction) {
-    throw new Error("Gemini response is missing the transaction object");
+  const rawTransactions = Array.isArray(transactions)
+    ? transactions.length > 0
+      ? transactions
+      : transaction !== undefined
+        ? [transaction]
+        : []
+    : transaction !== undefined
+      ? [transaction]
+      : [];
+
+  if (rawTransactions.length === 0) {
+    throw new Error("Gemini response is missing the transactions array");
   }
 
-  return {
-    message,
-    hasAction: true,
-    transaction: {
-      type: transaction.type,
-      title: transaction.title,
-      amount: transaction.amount,
-      ...(transaction.category ? { category: transaction.category } : {}),
-    },
-  };
+  // Validate every entry before returning any: a partial list would silently
+  // drop one of the user's transactions, which is the bug this shape fixes.
+  const normalized = rawTransactions.map((item) => {
+    const itemResult = transactionSchema.safeParse(item);
+    if (!itemResult.success) {
+      throw new Error(
+        itemResult.error.issues[0]?.message ??
+          "Gemini returned an invalid transaction"
+      );
+    }
+    const { type, title, amount, category } = itemResult.data;
+    return {
+      type,
+      title,
+      amount,
+      ...(category ? { category } : {}),
+    };
+  });
+
+  return { message, hasAction: true, transactions: normalized };
 }
 
 export async function askGemini(message: string): Promise<ChatActionResponse> {
