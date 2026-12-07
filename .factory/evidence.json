@@ -356,6 +356,25 @@
       "expect": "All spending"
     },
     {
+      "label": "dashboard-assistant-multi-transaction",
+      "path": "/dashboard",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "auth": true,
+      "actions": [
+        {
+          "click": "button[aria-label='Open AI assistant']:visible"
+        },
+        {
+          "wait": 700
+        }
+      ],
+      "expect": "I spent $15 on coffee and $40 on gas"
+    },
+    {
       "label": "forgot-password-desktop",
       "path": "/forgot-password",
       "viewport": {
