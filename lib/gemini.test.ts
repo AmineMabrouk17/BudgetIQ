@@ -6,27 +6,29 @@ describe("parseEnvelope amount parsing", () => {
     return JSON.stringify({
       message: "Got it",
       hasAction: true,
-      transaction: {
-        type: "expense",
-        title: "Coffee",
-        amount,
-      },
+      transactions: [
+        {
+          type: "expense",
+          title: "Coffee",
+          amount,
+        },
+      ],
     });
   }
 
   it("accepts a plain positive number", () => {
     const result = parseEnvelope(envelope(45));
-    expect(result.transaction?.amount).toBe(45);
+    expect(result.transactions?.[0]?.amount).toBe(45);
   });
 
   it("accepts a decimal number", () => {
     const result = parseEnvelope(envelope(12.5));
-    expect(result.transaction?.amount).toBe(12.5);
+    expect(result.transactions?.[0]?.amount).toBe(12.5);
   });
 
   it("accepts a numeric string", () => {
     const result = parseEnvelope(envelope("45"));
-    expect(result.transaction?.amount).toBe(45);
+    expect(result.transactions?.[0]?.amount).toBe(45);
   });
 
   it("rejects a number with trailing characters (was 45abc -> 45)", () => {
@@ -59,34 +61,89 @@ describe("parseEnvelope response shape regression", () => {
     expect(Object.keys(result).sort()).toEqual(["hasAction", "message"]);
   });
 
-  it("with action returns exactly { message, hasAction, transaction }", () => {
+  it("with action returns exactly { message, hasAction, transactions }", () => {
     const result = parseEnvelope(
       JSON.stringify({
-        message: "Logged it",
+        message: "Logged both",
         hasAction: true,
-        transaction: {
-          type: "expense",
-          title: "Lunch",
-          amount: "12",
-          category: "Food",
-        },
+        transactions: [
+          { type: "expense", title: "Lunch", amount: "12", category: "Food" },
+          { type: "expense", title: "Taxi", amount: 18 },
+        ],
       })
     );
     expect(result).toEqual({
-      message: "Logged it",
+      message: "Logged both",
       hasAction: true,
-      transaction: {
-        type: "expense",
-        title: "Lunch",
-        amount: 12,
-        category: "Food",
-      },
+      transactions: [
+        { type: "expense", title: "Lunch", amount: 12, category: "Food" },
+        { type: "expense", title: "Taxi", amount: 18 },
+      ],
     });
     expect(Object.keys(result).sort()).toEqual([
       "hasAction",
       "message",
-      "transaction",
+      "transactions",
     ]);
+  });
+
+  it("keeps every transaction in the order the user mentioned them", () => {
+    const result = parseEnvelope(
+      JSON.stringify({
+        message: "Three money movements",
+        hasAction: true,
+        transactions: [
+          { type: "expense", title: "Coffee", amount: 15 },
+          { type: "expense", title: "Gas", amount: 40 },
+          { type: "income", title: "Refund", amount: 5 },
+        ],
+      })
+    );
+
+    expect(result.transactions?.map((transaction) => transaction.title)).toEqual(
+      ["Coffee", "Gas", "Refund"]
+    );
+  });
+
+  it("accepts a legacy single transaction object", () => {
+    const result = parseEnvelope(
+      JSON.stringify({
+        message: "Logged it",
+        hasAction: true,
+        transaction: { type: "income", title: "Salary", amount: 500 },
+      })
+    );
+
+    expect(result.transactions).toEqual([
+      { type: "income", title: "Salary", amount: 500 },
+    ]);
+  });
+
+  it("rejects the whole reply when one transaction is malformed", () => {
+    expect(() =>
+      parseEnvelope(
+        JSON.stringify({
+          message: "Two purchases",
+          hasAction: true,
+          transactions: [
+            { type: "expense", title: "Coffee", amount: 15 },
+            { type: "expense", title: "Gas", amount: 0 },
+          ],
+        })
+      )
+    ).toThrow("invalid transaction amount");
+  });
+
+  it("rejects an action with no transactions", () => {
+    expect(() =>
+      parseEnvelope(
+        JSON.stringify({
+          message: "Nothing detected",
+          hasAction: true,
+          transactions: [],
+        })
+      )
+    ).toThrow("missing the transactions array");
   });
 
   it("with action omits undefined category from transaction", () => {
@@ -100,9 +157,9 @@ describe("parseEnvelope response shape regression", () => {
     expect(result).toEqual({
       message: "Logged it",
       hasAction: true,
-      transaction: { type: "income", title: "Salary", amount: 500 },
+      transactions: [{ type: "income", title: "Salary", amount: 500 }],
     });
-    expect(Object.keys(result.transaction ?? {})).toEqual([
+    expect(Object.keys(result.transactions?.[0] ?? {})).toEqual([
       "type",
       "title",
       "amount",
