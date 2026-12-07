@@ -14,7 +14,7 @@ type ChatMessage = {
   id: string;
   role: "user" | "assistant";
   text: string;
-  action?: ParsedTransactionAction;
+  actions?: ParsedTransactionAction[];
   error?: boolean;
   /** The message was spoken; the bubble shows the transcript and a note badge. */
   viaVoice?: boolean;
@@ -173,7 +173,7 @@ export default function ChatDrawer({
           id: crypto.randomUUID(),
           role: "assistant",
           text: data.message,
-          action: data.hasAction ? data.transaction : undefined,
+          actions: data.hasAction ? data.transactions : undefined,
         },
       ]);
     } catch (error) {
@@ -250,7 +250,7 @@ export default function ChatDrawer({
                 <p className={styles.empty}>
                   Ask me anything about your finances.
                   <br />
-                  Try: &ldquo;I spent $15 on coffee&rdquo;
+                  Try: &ldquo;I spent $15 on coffee and $40 on gas&rdquo;
                   <br />
                   or tap the mic and say it.
                 </p>
@@ -260,7 +260,7 @@ export default function ChatDrawer({
                   key={m.id}
                   role={m.role}
                   text={m.text}
-                  action={m.action}
+                  actions={m.actions}
                   error={m.error}
                   viaVoice={m.viaVoice}
                 />
